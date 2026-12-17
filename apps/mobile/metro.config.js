@@ -15,20 +15,39 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, "node_modules"),
 ];
 
-// apps/web also depends on react/react-native-adjacent packages, so npm
-// workspace hoisting can leave two copies of native modules on disk (one
-// hoisted to the root, one pinned locally to the Expo SDK's tested version).
-// Force these to always resolve to apps/mobile's own copy, or Metro can bundle
-// two live instances of react-native-reanimated's native-paired JS, crashing
-// the app on launch (mirrors the moduleNameMapper fix PR9 needed for Jest).
-const pinnedToLocal = [
+// apps/web needs a newer React than the Expo SDK pins, so two React copies
+// exist on disk (web's is nested under apps/web/node_modules). These packages
+// must be singletons in the mobile bundle: two live copies cause "Invalid hook
+// call" errors and launch crashes. Unlike `extraNodeModules` (a fallback that
+// only applies when normal resolution fails), `resolveRequest` runs for every
+// import, so every file — including hoisted deps like expo-router, zustand and
+// react-query — gets the exact copy apps/mobile itself resolves.
+const singletons = [
   "react",
+  "react-dom",
   "react-native",
   "react-native-reanimated",
   "react-native-worklets",
 ];
-config.resolver.extraNodeModules = Object.fromEntries(
-  pinnedToLocal.map((pkg) => [pkg, path.resolve(projectRoot, "node_modules", pkg)])
+const singletonRoots = Object.fromEntries(
+  singletons.map((pkg) => [
+    pkg,
+    path.dirname(require.resolve(`${pkg}/package.json`, { paths: [projectRoot] })),
+  ])
 );
+
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  const pkg = singletons.find(
+    (name) => moduleName === name || moduleName.startsWith(`${name}/`)
+  );
+  if (pkg) {
+    return context.resolveRequest(
+      { ...context, originModulePath: path.join(singletonRoots[pkg], "package.json") },
+      moduleName,
+      platform
+    );
+  }
+  return context.resolveRequest(context, moduleName, platform);
+};
 
 module.exports = withNativeWind(config, { input: "./global.css" });

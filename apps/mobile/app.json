@@ -34,7 +34,8 @@
       "expo-router",
       "expo-splash-screen",
       "expo-secure-store",
-      "expo-audio"
+      "expo-audio",
+      "expo-asset"
     ],
     "extra": {
       "router": {},
