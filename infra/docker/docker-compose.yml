@@ -26,8 +26,8 @@ services:
 
   api:
     build:
-      context: ../../apps/api
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: apps/api/Dockerfile
     restart: unless-stopped
     environment:
       ENVIRONMENT: ${ENVIRONMENT}
@@ -57,6 +57,7 @@ services:
         condition: service_started
     volumes:
       - ../../apps/api:/app
+      - ../../services/ai:/services/ai
 
 volumes:
   postgres_data:

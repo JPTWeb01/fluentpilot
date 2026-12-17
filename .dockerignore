@@ -1,0 +1,13 @@
+# Docker build context is the repo root; only apps/api and services/ai are used.
+.git
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.egg-info
+**/.pytest_cache
+**/.env
+apps/web
+apps/mobile
+packages
+dist
+docs

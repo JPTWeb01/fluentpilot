@@ -1,3 +1,6 @@
+# Build context is the repo root (see infra/docker/docker-compose.yml) so the
+# image can include services/ai, which requirements.txt installs as
+# `-e ../../services/ai` — from WORKDIR /app that resolves to /services/ai.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -5,10 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt ./
+COPY services/ai /services/ai
+COPY apps/api/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY apps/api .
 
 EXPOSE 8000
 
