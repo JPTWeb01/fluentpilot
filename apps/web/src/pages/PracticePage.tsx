@@ -246,13 +246,13 @@ export function PracticePage() {
                 {history.map((message, index) => (
                   <div
                     key={index}
-                    className={message.role === "user" ? "ml-auto max-w-[80%]" : "mr-auto max-w-[80%]"}
+                    className={message.role === "user" ? "ml-auto max-w-[85%] sm:max-w-[80%]" : "mr-auto max-w-[85%] sm:max-w-[80%]"}
                   >
                     <div
                       className={
                         message.role === "user"
-                          ? "rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground"
-                          : "rounded-lg bg-muted px-3 py-2 text-sm"
+                          ? "break-words rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground"
+                          : "break-words rounded-lg bg-muted px-3 py-2 text-sm"
                       }
                     >
                       {message.content}
@@ -312,7 +312,7 @@ export function PracticePage() {
               {state === "recording" && <Square className="size-8" />}
               {state === "idle" && <Mic className="size-8" />}
             </Button>
-            <p className="text-sm text-muted-foreground" aria-live="polite">
+            <p className="text-center text-sm text-muted-foreground" aria-live="polite">
               {handsFree.state !== null
                 ? handsFreeLabel(handsFree.state, state === "processing", speaking, handsFree.pauseSeconds)
                 : state === "idle"
@@ -342,7 +342,7 @@ export function PracticePage() {
               {Object.entries(usage.data.providers).map(([name, providerUsage]) => (
                 <div key={name} className="flex justify-between gap-4">
                   <span className="capitalize">{name}</span>
-                  <span>
+                  <span className="text-right">
                     chat {formatRemaining(providerUsage.chat)} · stt{" "}
                     {formatRemaining(providerUsage.stt)} · tts {formatRemaining(providerUsage.tts)}
                   </span>

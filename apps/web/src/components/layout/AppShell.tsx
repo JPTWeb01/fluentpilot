@@ -1,6 +1,7 @@
 import { useMe } from "@fluentpilot/shared";
 import { type PropsWithChildren, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, UserRound } from "lucide-react";
+import { Link, NavLink } from "react-router";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
+
+const NAV_LINKS = [
+  { to: "/practice", label: "Practice" },
+  { to: "/interview", label: "Interview" },
+];
 
 export function AppShell({ children }: PropsWithChildren) {
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -37,24 +44,43 @@ export function AppShell({ children }: PropsWithChildren) {
   return (
     <div className="min-h-screen bg-muted/40">
       <header className="border-b border-border bg-background">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <span className="text-sm font-semibold">FluentPilot</span>
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4 sm:gap-4">
+          <Link to="/" className="shrink-0 text-sm font-semibold">
+            FluentPilot
+          </Link>
+          <nav className="flex items-center gap-1">
+            {NAV_LINKS.map(({ to, label }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  cn(
+                    "rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground",
+                    isActive && "bg-muted font-medium text-foreground",
+                  )
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1.5">
-                {user?.email ?? "Account"}
-                <ChevronDown className="size-4 text-muted-foreground" />
+              <Button variant="ghost" size="sm" className="ml-auto min-w-0 gap-1.5" aria-label="Account">
+                <UserRound className="size-4 sm:hidden" />
+                <span className="hidden max-w-[16rem] truncate sm:inline">{user?.email ?? "Account"}</span>
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
+            <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">
+              <DropdownMenuLabel className="truncate">{user?.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setConfirmOpen(true)}>Log out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-8">{children}</main>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>

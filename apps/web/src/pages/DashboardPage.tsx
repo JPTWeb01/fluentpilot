@@ -14,13 +14,13 @@ export function DashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Welcome{user?.full_name ? `, ${user.full_name}` : ""}</CardTitle>
-          <CardDescription>
+          <CardDescription className="break-words">
             {isLoading ? "Loading your profile..." : `Signed in as ${user?.email}`}
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex items-center justify-between text-sm text-muted-foreground">
-          Ready to practice speaking English out loud?
-          <div className="flex gap-2">
+        <CardContent className="flex flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>Ready to practice speaking English out loud?</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Link
               to="/practice"
               className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90"
