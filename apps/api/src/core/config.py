@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # if its API key is set, so local dev works with zero, one, or all of them.
     groq_api_key: str | None = None
     groq_model: str = "openai/gpt-oss-120b"
+    # Second Groq model for the grammar and vocabulary checks. Groq's daily limit
+    # is per model, so this roughly doubles practice turns a day. Empty = off.
+    groq_light_model: str = "openai/gpt-oss-20b"
 
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"

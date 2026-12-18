@@ -66,3 +66,32 @@ async def test_unknown_task_uses_default_chain(make_request):
     response = await orchestrator.complete(make_request("some_future_task"))
 
     assert response.content == "from groq"
+
+
+async def test_light_checks_use_the_light_groq_model_first(make_request):
+    light = FakeProvider("groq-light", reply="from light")
+    groq = FakeProvider("groq", reply="from groq")
+    orchestrator = AIOrchestrator({"groq-light": light, "groq": groq})
+
+    for task in ("grammar", "vocabulary"):
+        assert (await orchestrator.complete(make_request(task))).content == "from light"
+    for task in ("conversation", "pronunciation", "accent"):
+        assert (await orchestrator.complete(make_request(task))).content == "from groq"
+
+
+async def test_light_checks_fall_back_to_main_groq_when_light_runs_out(make_request):
+    light = FakeProvider("groq-light", fails=True)
+    groq = FakeProvider("groq", reply="from groq")
+    orchestrator = AIOrchestrator({"groq-light": light, "groq": groq})
+
+    response = await orchestrator.complete(make_request("grammar"))
+
+    assert response.content == "from groq"
+    assert len(light.calls) == 1
+
+
+async def test_light_checks_work_without_a_light_provider(make_request):
+    groq = FakeProvider("groq", reply="from groq")
+    orchestrator = AIOrchestrator({"groq": groq})
+
+    assert (await orchestrator.complete(make_request("vocabulary"))).content == "from groq"

@@ -14,9 +14,12 @@ class GroqProvider(AIProvider):
 
     name = "groq"
 
-    def __init__(self, api_key: str, model: str = DEFAULT_MODEL) -> None:
+    def __init__(self, api_key: str, model: str = DEFAULT_MODEL, *, name: str = "groq") -> None:
         self._client = groq.AsyncGroq(api_key=api_key)
         self._model = model
+        # Lets one API key back several registered providers (e.g. "groq" and
+        # "groq-light"), each on its own model with its own daily quota.
+        self.name = name
 
     async def complete(self, request: AIRequest) -> AIResponse:
         try:
