@@ -129,3 +129,30 @@ def test_get_rate_limits_handles_tts_only_provider():
     rate_limits = orchestrator.get_rate_limits()
 
     assert rate_limits["piper"] == {"stt": None, "tts": None}
+
+
+class _RecordingSpeechUsage:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+
+    def record_speech(self, *, operation: str, provider: str, latency_ms: float) -> None:
+        assert latency_ms >= 0
+        self.calls.append((operation, provider))
+
+
+async def test_successful_speech_calls_are_recorded_against_the_provider_that_answered():
+    recorder = _RecordingSpeechUsage()
+    orchestrator = SpeechOrchestrator(
+        {
+            "groq": FakeSpeechProvider("groq", fails=True),
+            "gemini": FakeSpeechProvider("gemini", transcript="hi"),
+        },
+        stt_chain=["groq", "gemini"],
+        tts_chain=["gemini"],
+        usage_recorder=recorder,
+    )
+
+    await orchestrator.transcribe(b"audio", "audio/webm")
+    await orchestrator.synthesize("hello")
+
+    assert recorder.calls == [("stt", "gemini"), ("tts", "gemini")]

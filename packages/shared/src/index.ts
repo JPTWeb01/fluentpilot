@@ -21,3 +21,6 @@ export * from "./features/pronunciation/api";
 
 export * from "./features/accent/types";
 export * from "./features/accent/api";
+
+export * from "./features/usage/types";
+export * from "./features/usage/api";
