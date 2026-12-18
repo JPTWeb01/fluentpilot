@@ -16,6 +16,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { blobToBase64, base64ToBlob } from "@/features/voice/audio";
+import { handsFreeLabel } from "@/features/voice/hands-free";
+import { HandsFreeControls } from "@/features/voice/HandsFreeControls";
+import { microphoneErrorMessage } from "@/features/voice/microphone";
+import { useHandsFree } from "@/features/voice/useHandsFree";
 
 type RecorderState = "idle" | "recording" | "processing";
 
@@ -41,6 +45,7 @@ export function PracticePage() {
   const [state, setState] = useState<RecorderState>("idle");
   const [history, setHistory] = useState<VoiceMessage[]>([]);
   const [replyAudioUrl, setReplyAudioUrl] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState(false);
   const [corrections, setCorrections] = useState<Record<number, GrammarCorrection[]>>({});
   const [vocabSuggestions, setVocabSuggestions] = useState<Record<number, VocabularySuggestion[]>>(
     {}
@@ -82,13 +87,7 @@ export function PracticePage() {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
-      if (error instanceof DOMException && error.name === "NotAllowedError") {
-        toast.error("Microphone access was denied. Allow it in your browser settings to practice.");
-      } else if (error instanceof DOMException && error.name === "NotFoundError") {
-        toast.error("No microphone was found on this device.");
-      } else {
-        toast.error("Couldn't access the microphone.");
-      }
+      toast.error(microphoneErrorMessage(error));
       return;
     }
 
@@ -113,6 +112,14 @@ export function PracticePage() {
     mediaRecorderRef.current?.stop();
     setState("processing");
   };
+
+  const handsFree = useHandsFree({
+    paused: state === "processing" || speaking,
+    onUtterance: (wav) => {
+      setState("processing");
+      void handleRecordingComplete(wav, "audio/wav");
+    },
+  });
 
   const handleRecordingComplete = async (audioBlob: Blob, mimeType: string) => {
     try {
@@ -174,7 +181,11 @@ export function PracticePage() {
         if (previous) URL.revokeObjectURL(previous);
         return url;
       });
-      void new Audio(url).play();
+      const reply = new Audio(url);
+      setSpeaking(true);
+      reply.onended = () => setSpeaking(false);
+      reply.onerror = () => setSpeaking(false);
+      reply.play().catch(() => setSpeaking(false));
       void usage.refetch();
     } catch {
       toast.error("Something went wrong processing your turn. Please try again.");
@@ -294,18 +305,29 @@ export function PracticePage() {
             <Button
               size="default"
               className="size-20 rounded-full"
-              disabled={state === "processing"}
+              disabled={state === "processing" || handsFree.active}
               onClick={state === "recording" ? stopRecording : startRecording}
             >
               {state === "processing" && <Loader2 className="size-8 animate-spin" />}
               {state === "recording" && <Square className="size-8" />}
               {state === "idle" && <Mic className="size-8" />}
             </Button>
-            <p className="text-sm text-muted-foreground">
-              {state === "idle" && "Tap to start speaking"}
-              {state === "recording" && "Listening... tap to stop"}
-              {state === "processing" && "Thinking..."}
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {handsFree.state !== null
+                ? handsFreeLabel(handsFree.state, state === "processing", speaking, handsFree.pauseSeconds)
+                : state === "idle"
+                  ? "Tap to start speaking, or turn on hands-free"
+                  : state === "recording"
+                    ? "Listening... tap to stop"
+                    : "Thinking..."}
             </p>
+            <HandsFreeControls
+              active={handsFree.active}
+              disabled={state === "recording"}
+              pauseSeconds={handsFree.pauseSeconds}
+              onToggle={handsFree.active ? handsFree.stop : handsFree.start}
+              onPauseSecondsChange={handsFree.setPauseSeconds}
+            />
 
             {replyAudioUrl && (
               <audio controls src={replyAudioUrl} className="w-full max-w-sm">
