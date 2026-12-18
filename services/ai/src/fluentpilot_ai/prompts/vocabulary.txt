@@ -11,6 +11,10 @@ outside the array. Each element must have exactly these keys:
   - "explanation": a one-sentence, plain-English explanation of why it's stronger or
     more natural here — no jargon, and keep it encouraging, not critical
 
+Every value must be a complete JSON string in double quotes, even when it mentions
+another word; use single quotes inside it. For example:
+[{"original": "very big", "suggestion": "huge", "explanation": "'Huge' says the same thing in one strong word."}]
+
 Only suggest a change when it's a genuine improvement. Don't touch word choices that
 are already good, and don't suggest anything overly formal or unnatural for everyday
 spoken conversation. If nothing stands out, respond with an empty array: []

@@ -1,18 +1,12 @@
-import json
-import re
-
 from fastapi import HTTPException, status
 from fluentpilot_ai import AIMessage, AIOrchestrator, AIRequest
 from fluentpilot_ai.exceptions import AllProvidersFailedError
 from fluentpilot_ai.prompts import load_prompt
-from pydantic import ValidationError
 
+from src.core.json_items import parse_json_items
 from src.modules.grammar.schemas import GrammarCheckRequest, GrammarCheckResponse, GrammarCorrection
 
 SYSTEM_PROMPT = load_prompt("grammar")
-
-# Models sometimes wrap JSON in a markdown fence despite instructions not to.
-_JSON_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE | re.MULTILINE)
 
 
 class GrammarService:
@@ -35,9 +29,8 @@ class GrammarService:
 
 
 def _parse_corrections(content: str) -> list[GrammarCorrection]:
-    cleaned = _JSON_FENCE_RE.sub("", content).strip()
-    try:
-        items = json.loads(cleaned)
-        return [GrammarCorrection(**item) for item in items]
-    except (json.JSONDecodeError, ValidationError, TypeError, ValueError):
+    items = parse_json_items(content, GrammarCorrection)
+    if items is None:
+        # Plain prose instead of JSON: show it as a single note.
         return [GrammarCorrection(original="", corrected="", explanation=content.strip())]
+    return items
