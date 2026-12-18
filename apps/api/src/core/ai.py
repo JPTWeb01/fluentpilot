@@ -24,6 +24,10 @@ def _build_providers() -> dict[str, AIProvider]:
 
     if settings.groq_api_key:
         providers["groq"] = GroqProvider(api_key=settings.groq_api_key, model=settings.groq_model)
+        if settings.groq_light_model:
+            providers["groq-light"] = GroqProvider(
+                api_key=settings.groq_api_key, model=settings.groq_light_model, name="groq-light"
+            )
 
     if settings.gemini_api_key:
         providers["gemini"] = GeminiProvider(

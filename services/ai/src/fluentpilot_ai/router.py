@@ -14,11 +14,16 @@ logger = logging.getLogger("fluentpilot_ai.router")
 # Ollama is always the last-resort fallback (cost, privacy, outage recovery).
 SIMPLE_TASK_CHAIN = ["groq", "gemini", "ollama"]
 COMPLEX_TASK_CHAIN = ["gemini", "groq", "ollama"]
+# Groq's free tier allows 100 requests a day *per model*, and every practice turn
+# makes 4-5 calls. Checks that a smaller model handles just as well go to
+# "groq-light" (a second Groq model) first, so the two models share the load;
+# when it runs out they fall back to the main Groq model, then on as usual.
+LIGHT_TASK_CHAIN = ["groq-light", "groq", "gemini", "ollama"]
 
 TASK_CHAINS: dict[str, list[str]] = {
     "conversation": SIMPLE_TASK_CHAIN,
-    "grammar": SIMPLE_TASK_CHAIN,
-    "vocabulary": SIMPLE_TASK_CHAIN,
+    "grammar": LIGHT_TASK_CHAIN,
+    "vocabulary": LIGHT_TASK_CHAIN,
     "pronunciation": SIMPLE_TASK_CHAIN,
     "accent": SIMPLE_TASK_CHAIN,
     "interview_prep": COMPLEX_TASK_CHAIN,

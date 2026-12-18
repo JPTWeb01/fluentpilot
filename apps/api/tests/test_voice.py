@@ -271,3 +271,32 @@ def test_speech_orchestrator_registers_whisper_for_speech_to_text(monkeypatch):
     monkeypatch.delenv("STT_PROVIDERS", raising=False)
     providers = ai._build_speech_providers()
     assert providers["whisper"].name == "whisper"
+
+
+def test_groq_light_provider_is_registered_on_its_own_model(monkeypatch):
+    from src.core import ai
+    from src.core.config import Settings
+
+    settings = Settings(
+        _env_file=None, database_url="sqlite://", jwt_secret_key="test", groq_api_key="k"
+    )
+    monkeypatch.setattr(ai, "get_settings", lambda: settings)
+    providers = ai._build_providers()
+    assert providers["groq-light"].name == "groq-light"
+    assert providers["groq-light"]._model == "openai/gpt-oss-20b"
+    assert providers["groq"]._model == "openai/gpt-oss-120b"
+
+
+def test_groq_light_provider_can_be_turned_off(monkeypatch):
+    from src.core import ai
+    from src.core.config import Settings
+
+    settings = Settings(
+        _env_file=None,
+        database_url="sqlite://",
+        jwt_secret_key="test",
+        groq_api_key="k",
+        groq_light_model="",
+    )
+    monkeypatch.setattr(ai, "get_settings", lambda: settings)
+    assert "groq-light" not in ai._build_providers()
