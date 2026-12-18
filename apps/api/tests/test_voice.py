@@ -253,3 +253,21 @@ def test_tts_providers_parses_a_custom_order(monkeypatch):
     assert Settings(
         _env_file=None, database_url="sqlite://", jwt_secret_key="test"
     ).tts_provider_list == ["groq", "piper"]
+
+
+def test_stt_providers_default_to_cloud_then_local_whisper(monkeypatch):
+    from src.core.config import Settings
+
+    monkeypatch.delenv("STT_PROVIDERS", raising=False)
+    monkeypatch.delenv("WHISPER_MODEL", raising=False)
+    settings = Settings(_env_file=None, database_url="sqlite://", jwt_secret_key="test")
+    assert settings.stt_provider_list == ["groq", "gemini", "whisper"]
+    assert settings.whisper_model == "small.en"
+
+
+def test_speech_orchestrator_registers_whisper_for_speech_to_text(monkeypatch):
+    from src.core import ai
+
+    monkeypatch.delenv("STT_PROVIDERS", raising=False)
+    providers = ai._build_speech_providers()
+    assert providers["whisper"].name == "whisper"

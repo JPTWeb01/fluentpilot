@@ -13,8 +13,10 @@ Phase 2 (AI Foundation) complete: provider-agnostic AI orchestrator (`services/a
 Groq → Gemini → Ollama fallback chains, wired into the API.
 
 Phase 3 (Voice System) v1 complete: turn-based push-to-talk voice conversation — record in the
-browser, transcribe (Groq → Gemini fallback), reply via the text orchestrator, synthesize speech
-(Groq → Gemini fallback), play it back, with an in-app panel showing remaining Groq API quota.
+browser, transcribe (Groq → Gemini → local Whisper), reply via the text orchestrator, synthesize
+speech (local Piper first, Groq → Gemini as backups), play it back, with an in-app panel showing
+remaining Groq API quota. Whisper and Piper run offline on the CPU, so speaking keeps working when
+the cloud free tiers run out (models are downloaded once: see `services/ai/README.md`).
 Stateless v1, no real-time streaming yet — see
 [`docs/adr-0001-voice-v1-scope.md`](docs/adr-0001-voice-v1-scope.md).
 

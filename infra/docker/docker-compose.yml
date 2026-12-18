@@ -49,6 +49,8 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL}
       PIPER_VOICE: ${PIPER_VOICE}
       TTS_PROVIDERS: ${TTS_PROVIDERS:-piper,groq,gemini}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small.en}
+      STT_PROVIDERS: ${STT_PROVIDERS:-groq,gemini,whisper}
     ports:
       - "8000:8000"
     depends_on:

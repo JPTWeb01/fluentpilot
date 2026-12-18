@@ -24,8 +24,10 @@ Providers are only added to the orchestrator if configured (e.g. an API key is s
 see `apps/api/src/core/ai.py` for how `apps/api` composes this from `Settings`.
 
 `SpeechOrchestrator` (`speech/router.py`) follows the same shape for speech:
-`transcribe()` tries Groq (Whisper STT) then falls back to Gemini (multimodal
-transcription) — never Ollama or Piper (neither has STT). `synthesize()` tries Groq
+`transcribe()` tries Groq (Whisper STT) → Gemini (multimodal transcription) → local
+Whisper (faster-whisper on the CPU, fully offline, no API key or quota — see "Whisper
+setup" below); the order comes from `STT_PROVIDERS`. Never Ollama or Piper (neither
+has STT). `synthesize()` tries Groq
 (Orpheus TTS) → Gemini (native TTS) → Piper (local ONNX model, fully offline, no
 API key or quota — see "Piper setup" below). `synthesize()` always returns
 `SpeechAudio` with `mime_type="audio/wav"` regardless of provider — Gemini's native
@@ -61,6 +63,28 @@ behavior as any other provider being unconfigured, so the app still runs, it jus
 has one fewer TTS fallback. Voice is configurable via `PIPER_VOICE` (see
 `apps/api/src/core/config.py`), and must match a filename already downloaded into
 `services/ai/models/piper/`.
+
+### Whisper setup
+
+Local speech-to-text uses [faster-whisper](https://github.com/SYSTRAN/faster-whisper)
+on the CPU (int8, English only, silence filtered — the same settings as Syrion's
+voice module). It runs on the CPU on purpose, so it doesn't compete with Ollama or
+games for GPU memory. The model isn't committed (~460MB for `small.en`) and must be
+downloaded once, from the repo root:
+
+```
+python -c "from faster_whisper import download_model; download_model('small.en', output_dir='services/ai/models/whisper/small.en')"
+```
+
+Use `base.en` instead (~140MB, about 3x faster) by downloading it the same way and
+setting `WHISPER_MODEL=base.en`. In testing `base.en` sometimes "corrects" a
+learner's mistake ("are cancel" became "are cancelled"), which hides it from the
+grammar check, so `small.en` is the default. If the model folder is missing,
+`WhisperSpeechProvider.transcribe()` raises `ProviderAPIError` with the download
+command, and the orchestrator moves on like any other provider failure.
+
+Audio is decoded with PyAV directly (WAV, WebM/Opus and MP4 all work) instead of by
+faster-whisper, whose own decoder passes an option newer PyAV releases removed.
 
 ## Layout
 
