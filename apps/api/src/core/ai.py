@@ -71,4 +71,4 @@ def _build_speech_providers() -> dict[str, SpeechToTextProvider | TextToSpeechPr
 
 @lru_cache
 def get_speech_orchestrator() -> SpeechOrchestrator:
-    return SpeechOrchestrator(_build_speech_providers())
+    return SpeechOrchestrator(_build_speech_providers(), tts_chain=get_settings().tts_provider_list)

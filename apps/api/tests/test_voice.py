@@ -235,3 +235,21 @@ async def test_get_usage_returns_rate_limit_snapshot(client):
 async def test_get_usage_requires_auth(client):
     resp = await client.get("/api/v1/voice/usage")
     assert resp.status_code in (401, 403)
+
+
+def test_tts_providers_default_to_piper_first(monkeypatch):
+    from src.core.config import Settings
+
+    monkeypatch.delenv("TTS_PROVIDERS", raising=False)
+    assert Settings(
+        _env_file=None, database_url="sqlite://", jwt_secret_key="test"
+    ).tts_provider_list == ["piper", "groq", "gemini"]
+
+
+def test_tts_providers_parses_a_custom_order(monkeypatch):
+    from src.core.config import Settings
+
+    monkeypatch.setenv("TTS_PROVIDERS", " groq , piper ,")
+    assert Settings(
+        _env_file=None, database_url="sqlite://", jwt_secret_key="test"
+    ).tts_provider_list == ["groq", "piper"]

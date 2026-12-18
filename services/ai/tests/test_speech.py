@@ -96,6 +96,31 @@ async def test_synthesize_falls_back_to_tts_only_third_provider():
     assert len(piper.synthesize_calls) == 1
 
 
+
+async def test_synthesize_piper_first_keeps_one_voice_and_spares_cloud_quota():
+    groq = FakeSpeechProvider("groq", audio_bytes=b"groq-audio")
+    piper = FakeTTSOnlySpeechProvider("piper", audio_bytes=b"piper-audio")
+    orchestrator = SpeechOrchestrator(
+        {"groq": groq, "piper": piper}, tts_chain=["piper", "groq", "gemini"]
+    )
+
+    audio = await orchestrator.synthesize("hello")
+
+    assert audio.audio_bytes == b"piper-audio"
+    assert len(groq.synthesize_calls) == 0
+
+
+async def test_synthesize_piper_first_falls_back_to_cloud_when_piper_fails():
+    groq = FakeSpeechProvider("groq", audio_bytes=b"groq-audio")
+    piper = FakeTTSOnlySpeechProvider("piper", fails=True)
+    orchestrator = SpeechOrchestrator(
+        {"groq": groq, "piper": piper}, tts_chain=["piper", "groq", "gemini"]
+    )
+
+    audio = await orchestrator.synthesize("hello")
+
+    assert audio.audio_bytes == b"groq-audio"
+
 def test_get_rate_limits_handles_tts_only_provider():
     groq = FakeSpeechProvider("groq")
     piper = FakeTTSOnlySpeechProvider("piper")
