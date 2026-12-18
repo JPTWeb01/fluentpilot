@@ -27,6 +27,7 @@ import { useAuthStore } from "@/stores/auth-store";
 const NAV_LINKS = [
   { to: "/practice", label: "Practice" },
   { to: "/interview", label: "Interview" },
+  { to: "/usage", label: "Usage" },
 ];
 
 export function AppShell({ children }: PropsWithChildren) {
@@ -44,18 +45,18 @@ export function AppShell({ children }: PropsWithChildren) {
   return (
     <div className="min-h-screen bg-muted/40">
       <header className="border-b border-border bg-background">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4 sm:gap-4">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
           <Link to="/" className="shrink-0 text-sm font-semibold">
             FluentPilot
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav className="flex min-w-0 items-center gap-0.5 sm:gap-1">
             {NAV_LINKS.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
                   cn(
-                    "rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground",
+                    "rounded-md px-1.5 py-1.5 text-sm sm:px-2 text-muted-foreground transition-colors hover:text-foreground",
                     isActive && "bg-muted font-medium text-foreground",
                   )
                 }
@@ -66,10 +67,10 @@ export function AppShell({ children }: PropsWithChildren) {
           </nav>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="ml-auto min-w-0 gap-1.5" aria-label="Account">
+              <Button variant="ghost" size="sm" className="ml-auto min-w-0 shrink-0 gap-1.5 px-2 sm:shrink sm:px-3" aria-label="Account">
                 <UserRound className="size-4 sm:hidden" />
                 <span className="hidden max-w-[16rem] truncate sm:inline">{user?.email ?? "Account"}</span>
-                <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                <ChevronDown className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">

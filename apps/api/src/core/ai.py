@@ -16,6 +16,7 @@ from fluentpilot_ai.speech.providers.piper_speech_provider import PiperSpeechPro
 from fluentpilot_ai.speech.providers.whisper_speech_provider import WhisperSpeechProvider
 
 from src.core.config import get_settings
+from src.core.usage import get_usage_recorder
 
 
 def _build_providers() -> dict[str, AIProvider]:
@@ -46,7 +47,7 @@ def _build_providers() -> dict[str, AIProvider]:
 
 @lru_cache
 def get_ai_orchestrator() -> AIOrchestrator:
-    return AIOrchestrator(_build_providers())
+    return AIOrchestrator(_build_providers(), usage_recorder=get_usage_recorder())
 
 
 def _build_speech_providers() -> dict[str, SpeechToTextProvider | TextToSpeechProvider]:
@@ -84,4 +85,5 @@ def get_speech_orchestrator() -> SpeechOrchestrator:
         _build_speech_providers(),
         stt_chain=settings.stt_provider_list,
         tts_chain=settings.tts_provider_list,
+        usage_recorder=get_usage_recorder(),
     )

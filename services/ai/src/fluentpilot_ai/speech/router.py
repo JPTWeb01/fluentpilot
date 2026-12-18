@@ -1,9 +1,11 @@
 import logging
+import time
 
 from fluentpilot_ai.exceptions import AllProvidersFailedError, ProviderError
 from fluentpilot_ai.rate_limit import RateLimitSnapshot
 from fluentpilot_ai.speech.provider_interface import SpeechToTextProvider, TextToSpeechProvider
 from fluentpilot_ai.speech.types import SpeechAudio
+from fluentpilot_ai.usage import LoggingUsageRecorder, SpeechUsageRecorder
 
 logger = logging.getLogger("fluentpilot_ai.speech.router")
 
@@ -28,10 +30,19 @@ class SpeechOrchestrator:
         *,
         stt_chain: list[str] | None = None,
         tts_chain: list[str] | None = None,
+        usage_recorder: SpeechUsageRecorder | None = None,
     ) -> None:
         self._providers = providers
         self._stt_chain = stt_chain or STT_CHAIN
         self._tts_chain = tts_chain or TTS_CHAIN
+        self._usage_recorder = usage_recorder or LoggingUsageRecorder()
+
+    def _record(self, operation: str, provider_name: str, started: float) -> None:
+        self._usage_recorder.record_speech(
+            operation=operation,
+            provider=provider_name,
+            latency_ms=(time.perf_counter() - started) * 1000,
+        )
 
     async def transcribe(self, audio_bytes: bytes, mime_type: str) -> str:
         errors: dict[str, Exception] = {}
@@ -41,8 +52,9 @@ class SpeechOrchestrator:
             if provider is None:
                 continue  # not configured in this environment — skip, don't fail
 
+            started = time.perf_counter()
             try:
-                return await provider.transcribe(audio_bytes, mime_type)
+                transcript = await provider.transcribe(audio_bytes, mime_type)
             except ProviderError as exc:
                 errors[provider_name] = exc
                 logger.warning(
@@ -51,6 +63,8 @@ class SpeechOrchestrator:
                     exc,
                 )
                 continue
+            self._record("stt", provider_name, started)
+            return transcript
 
         raise AllProvidersFailedError("transcribe", errors)
 
@@ -62,8 +76,9 @@ class SpeechOrchestrator:
             if provider is None:
                 continue  # not configured in this environment — skip, don't fail
 
+            started = time.perf_counter()
             try:
-                return await provider.synthesize(text)
+                audio = await provider.synthesize(text)
             except ProviderError as exc:
                 errors[provider_name] = exc
                 logger.warning(
@@ -72,6 +87,8 @@ class SpeechOrchestrator:
                     exc,
                 )
                 continue
+            self._record("tts", provider_name, started)
+            return audio
 
         raise AllProvidersFailedError("synthesize", errors)
 
