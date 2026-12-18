@@ -106,6 +106,22 @@ HTTPS).
 The PC must be on, with Docker running, for the other devices to reach it.
 Postgres, Redis and the API listen on this PC only (127.0.0.1).
 
+## Database backups
+
+The `backup` service in `infra/docker/docker-compose.yml` saves the database to
+`backups/` at the repo root when it starts and then once a day, keeping 14 days
+(`BACKUP_DIR`, `BACKUP_INTERVAL_HOURS`, `BACKUP_KEEP_DAYS` in `.env`). Backups on
+the same disk don't survive a disk failure: set `BACKUP_DIR` to a OneDrive or
+Google Drive folder to keep a copy elsewhere. File names use UTC time.
+
+To restore one (this replaces the current data), from `infra/docker`:
+
+```
+docker compose --env-file ../../.env stop api
+docker compose --env-file ../../.env exec -T postgres pg_restore -U fluentpilot -d fluentpilot --clean --if-exists --no-owner < ../../backups/fluentpilot_<date>.dump
+docker compose --env-file ../../.env start api
+```
+
 ## Roadmap
 
 1. **Foundation** — monorepo, Docker, FastAPI, PostgreSQL, JWT auth
