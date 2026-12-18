@@ -1,0 +1,13 @@
+# Used instead of the root .dockerignore (which is written for the API image).
+.git
+**/node_modules
+**/dist
+**/.venv
+**/.env
+**/*.tsbuildinfo
+apps/api
+apps/mobile/*
+!apps/mobile/package.json
+services
+docs
+.tools
