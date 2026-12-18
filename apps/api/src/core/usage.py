@@ -56,6 +56,11 @@ class RedisUsageRecorder:
         self._log.record_speech(operation=operation, provider=provider, latency_ms=latency_ms)
         self._spawn(self._add(operation, provider, "", "", 0))
 
+    def record_cache_hit(self, *, task: str) -> None:
+        """A check answered from the cache: no provider request was spent."""
+        logger.info("ai_cache_hit task=%s", task)
+        self._spawn(self._add("cache", "cache", "", task, 0))
+
     async def wait_for_pending(self) -> None:
         """Lets tests (and shutdown) wait for the background writes."""
         if self._pending:
@@ -142,7 +147,13 @@ async def read_usage(
 
 @lru_cache
 def get_redis() -> Redis:
-    return Redis.from_url(get_settings().redis_url, decode_responses=True)
+    # Short timeouts: a stopped Redis must not stall a practice turn.
+    return Redis.from_url(
+        get_settings().redis_url,
+        decode_responses=True,
+        socket_connect_timeout=1,
+        socket_timeout=1,
+    )
 
 
 @lru_cache
