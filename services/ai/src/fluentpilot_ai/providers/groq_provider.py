@@ -5,7 +5,7 @@ from fluentpilot_ai.provider_interface import AIProvider
 from fluentpilot_ai.rate_limit import parse_rate_limit_headers
 from fluentpilot_ai.types import AIRequest, AIResponse, TokenUsage
 
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 
 
 class GroqProvider(AIProvider):

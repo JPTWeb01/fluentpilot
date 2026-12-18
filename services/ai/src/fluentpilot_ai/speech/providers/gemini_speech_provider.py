@@ -1,3 +1,4 @@
+import asyncio
 import io
 import re
 import wave
@@ -10,9 +11,10 @@ from fluentpilot_ai.rate_limit import DailyRequestCounter
 from fluentpilot_ai.speech.provider_interface import SpeechProvider
 from fluentpilot_ai.speech.types import SpeechAudio
 
-DEFAULT_STT_MODEL = "gemini-2.0-flash"
+DEFAULT_STT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts"
 DEFAULT_VOICE = "Kore"
+DEFAULT_TIMEOUT_SECONDS = 30.0
 
 # Empirically confirmed (not published in Gemini's rate-limit docs, which just
 # point at the AI Studio dashboard): the free tier caps gemini-2.5-flash-preview-tts
@@ -57,8 +59,11 @@ class GeminiSpeechProvider(SpeechProvider):
         stt_model: str = DEFAULT_STT_MODEL,
         tts_model: str = DEFAULT_TTS_MODEL,
         voice: str = DEFAULT_VOICE,
+        timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     ) -> None:
         self._client = genai.Client(api_key=api_key)
+        # See GeminiProvider: cap stalls so the orchestrator can fall through.
+        self._timeout_seconds = timeout_seconds
         self._stt_model = stt_model
         self._tts_model = tts_model
         self._voice = voice
@@ -75,9 +80,14 @@ class GeminiSpeechProvider(SpeechProvider):
             )
         ]
         try:
-            response = await self._client.aio.models.generate_content(
-                model=self._stt_model, contents=contents
+            response = await asyncio.wait_for(
+                self._client.aio.models.generate_content(model=self._stt_model, contents=contents),
+                timeout=self._timeout_seconds,
             )
+        except TimeoutError as exc:
+            raise ProviderTimeoutError(
+                f"Gemini did not respond within {self._timeout_seconds:g}s"
+            ) from exc
         except errors.ClientError as exc:
             if exc.code == 429:
                 raise ProviderRateLimitError(str(exc)) from exc
@@ -101,9 +111,16 @@ class GeminiSpeechProvider(SpeechProvider):
             ),
         )
         try:
-            response = await self._client.aio.models.generate_content(
-                model=self._tts_model, contents=text, config=config
+            response = await asyncio.wait_for(
+                self._client.aio.models.generate_content(
+                    model=self._tts_model, contents=text, config=config
+                ),
+                timeout=self._timeout_seconds,
             )
+        except TimeoutError as exc:
+            raise ProviderTimeoutError(
+                f"Gemini did not respond within {self._timeout_seconds:g}s"
+            ) from exc
         except errors.ClientError as exc:
             if exc.code == 429:
                 raise ProviderRateLimitError(str(exc)) from exc

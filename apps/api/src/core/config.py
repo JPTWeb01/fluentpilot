@@ -21,10 +21,10 @@ class Settings(BaseSettings):
     # AI providers — all optional. A provider is only wired into the orchestrator
     # if its API key is set, so local dev works with zero, one, or all of them.
     groq_api_key: str | None = None
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
 
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_tts_model: str = "gemini-2.5-flash-preview-tts"
 
     ollama_base_url: str = "http://localhost:11434"
