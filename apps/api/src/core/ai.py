@@ -13,6 +13,7 @@ from fluentpilot_ai.providers.ollama_provider import OllamaProvider
 from fluentpilot_ai.speech.providers.gemini_speech_provider import GeminiSpeechProvider
 from fluentpilot_ai.speech.providers.groq_speech_provider import GroqSpeechProvider
 from fluentpilot_ai.speech.providers.piper_speech_provider import PiperSpeechProvider
+from fluentpilot_ai.speech.providers.whisper_speech_provider import WhisperSpeechProvider
 
 from src.core.config import get_settings
 
@@ -65,10 +66,18 @@ def _build_speech_providers() -> dict[str, SpeechToTextProvider | TextToSpeechPr
     # other provider failure and the orchestrator falls through past it.
     providers["piper"] = PiperSpeechProvider(voice=settings.piper_voice)
 
+    # Same for speech-to-text: local Whisper, always registered, loaded on first use.
+    providers["whisper"] = WhisperSpeechProvider(model=settings.whisper_model)
+
     # No Ollama entry — it has no STT/TTS capability.
     return providers
 
 
 @lru_cache
 def get_speech_orchestrator() -> SpeechOrchestrator:
-    return SpeechOrchestrator(_build_speech_providers(), tts_chain=get_settings().tts_provider_list)
+    settings = get_settings()
+    return SpeechOrchestrator(
+        _build_speech_providers(),
+        stt_chain=settings.stt_provider_list,
+        tts_chain=settings.tts_provider_list,
+    )

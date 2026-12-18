@@ -45,9 +45,23 @@ class Settings(BaseSettings):
     # 10 replies), which made the voice switch mid-conversation.
     tts_providers: str = "piper,groq,gemini"
 
+    # Local speech-to-text with faster-whisper on the CPU, no key or quota. The model
+    # folder must be downloaded separately (see services/ai README); if it's missing,
+    # Whisper just fails like any other provider. small.en keeps learners' mistakes
+    # as spoken; base.en is about 3x faster but sometimes corrects them.
+    whisper_model: str = "small.en"
+
+    # Which providers turn speech into text, first choice first. The cloud ones are
+    # the most accurate; Whisper last keeps speaking working when they run out.
+    stt_providers: str = "groq,gemini,whisper"
+
     @property
     def tts_provider_list(self) -> list[str]:
         return [name.strip() for name in self.tts_providers.split(",") if name.strip()]
+
+    @property
+    def stt_provider_list(self) -> list[str]:
+        return [name.strip() for name in self.stt_providers.split(",") if name.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

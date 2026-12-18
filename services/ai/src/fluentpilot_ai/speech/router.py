@@ -7,6 +7,8 @@ from fluentpilot_ai.speech.types import SpeechAudio
 
 logger = logging.getLogger("fluentpilot_ai.speech.router")
 
+# Default when no stt_chain is given. The API passes its own (settings.stt_providers),
+# which adds local Whisper last so speaking still works when the cloud quotas run out.
 STT_CHAIN = ["groq", "gemini"]
 # Default when no tts_chain is given. The API passes its own (settings.tts_providers),
 # which puts Piper first so the voice doesn't change when a cloud quota runs out.
