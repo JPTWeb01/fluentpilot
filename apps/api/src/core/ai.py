@@ -15,8 +15,9 @@ from fluentpilot_ai.speech.providers.groq_speech_provider import GroqSpeechProvi
 from fluentpilot_ai.speech.providers.piper_speech_provider import PiperSpeechProvider
 from fluentpilot_ai.speech.providers.whisper_speech_provider import WhisperSpeechProvider
 
+from src.core.ai_cache import CachingAIOrchestrator
 from src.core.config import get_settings
-from src.core.usage import get_usage_recorder
+from src.core.usage import get_redis, get_usage_recorder
 
 
 def _build_providers() -> dict[str, AIProvider]:
@@ -47,7 +48,15 @@ def _build_providers() -> dict[str, AIProvider]:
 
 @lru_cache
 def get_ai_orchestrator() -> AIOrchestrator:
-    return AIOrchestrator(_build_providers(), usage_recorder=get_usage_recorder())
+    recorder = get_usage_recorder()
+    orchestrator = AIOrchestrator(_build_providers(), usage_recorder=recorder)
+    # Duck-typed stand-in: same complete()/get_rate_limits() as AIOrchestrator.
+    return CachingAIOrchestrator(  # type: ignore[return-value]
+        orchestrator,
+        get_redis(),
+        ttl_seconds=get_settings().ai_cache_ttl_hours * 3600,
+        recorder=recorder,
+    )
 
 
 def _build_speech_providers() -> dict[str, SpeechToTextProvider | TextToSpeechProvider]:

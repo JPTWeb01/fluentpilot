@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Second Groq model for the grammar and vocabulary checks. Groq's daily limit
     # is per model, so this roughly doubles practice turns a day. Empty = off.
     groq_light_model: str = "openai/gpt-oss-20b"
+    # How long a coach-check answer is reused for the same sentence; 0 turns caching off.
+    ai_cache_ttl_hours: int = 720
 
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"

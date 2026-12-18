@@ -63,6 +63,14 @@ def parse_json_items(content: str, model: type[T]) -> list[T] | None:
     return items
 
 
+def is_clean_json(content: str) -> bool:
+    """True when ``content`` is a well-formed JSON reply (fence allowed, no repairs needed)."""
+    cleaned = _JSON_FENCE_RE.sub("", content).strip()
+    if "[" not in cleaned and "{" not in cleaned:
+        return False
+    return _decode_array(cleaned) is not None
+
+
 def _decode_array(text: str) -> list | None:
     """Decode the JSON that starts at the first bracket, ignoring text around it.
 

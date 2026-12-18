@@ -8,6 +8,7 @@ const KIND_LABELS: Record<string, string> = {
   chat: "Text AI",
   stt: "Speech-to-text",
   tts: "Voice",
+  cache: "Repeated sentence, no AI request used",
 };
 
 const TASK_LABELS: Record<string, string> = {
@@ -52,6 +53,7 @@ function formatDay(isoDate: string, index: number) {
 }
 
 function providerLabel(provider: string) {
+  if (provider === "cache") return "Saved answers";
   return LOCAL_PROVIDERS.has(provider) ? `${provider} (this PC)` : provider;
 }
 
