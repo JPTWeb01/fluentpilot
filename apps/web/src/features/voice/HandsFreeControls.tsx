@@ -39,7 +39,7 @@ export function HandsFreeControls({
         <select
           value={pauseSeconds}
           onChange={(event) => onPauseSecondsChange(Number(event.target.value))}
-          className="rounded-md border border-input bg-background px-2 py-1 text-foreground"
+          className="rounded-md border border-input bg-background px-2 py-1 text-base text-foreground sm:text-sm"
         >
           {PAUSE_CHOICES.map((seconds) => (
             <option key={seconds} value={seconds}>
