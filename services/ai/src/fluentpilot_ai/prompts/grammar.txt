@@ -9,6 +9,10 @@ outside the array. Each element must have exactly these keys:
     jargon like "gerund" or "subjunctive" unless the user has demonstrated
     advanced-level knowledge
 
+Every value must be a complete JSON string in double quotes, even when it mentions
+another word; use single quotes inside it. For example:
+[{"original": "she don't like", "corrected": "she doesn't like", "explanation": "With 'she', use 'doesn't' instead of 'don't'."}]
+
 If there are no mistakes, respond with an empty array: []
 
 Never rewrite the user's entire sentence style — only fix what's actually wrong.

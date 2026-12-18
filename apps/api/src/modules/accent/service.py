@@ -1,18 +1,12 @@
-import json
-import re
-
 from fastapi import HTTPException, status
 from fluentpilot_ai import AIMessage, AIOrchestrator, AIRequest
 from fluentpilot_ai.exceptions import AllProvidersFailedError
 from fluentpilot_ai.prompts import load_prompt
-from pydantic import ValidationError
 
+from src.core.json_items import parse_json_items
 from src.modules.accent.schemas import AccentCheckRequest, AccentCheckResponse, AccentTip
 
 SYSTEM_PROMPT = load_prompt("accent")
-
-# Models sometimes wrap JSON in a markdown fence despite instructions not to.
-_JSON_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE | re.MULTILINE)
 
 
 class AccentService:
@@ -36,9 +30,8 @@ class AccentService:
 
 
 def _parse_tips(content: str) -> list[AccentTip]:
-    cleaned = _JSON_FENCE_RE.sub("", content).strip()
-    try:
-        items = json.loads(cleaned)
-        return [AccentTip(**item) for item in items]
-    except (json.JSONDecodeError, ValidationError, TypeError, ValueError):
+    items = parse_json_items(content, AccentTip)
+    if items is None:
+        # Plain prose instead of JSON: show it as a single note.
         return [AccentTip(phrase="", tip=content.strip())]
+    return items

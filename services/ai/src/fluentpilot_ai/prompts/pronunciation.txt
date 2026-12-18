@@ -12,6 +12,10 @@ outside the array. Each element must have exactly these keys:
   - "tip": exactly one sentence, plain-English and encouraging, explaining how to
     pronounce it correctly — never multiple options joined by "or", a slash, or a comma
 
+Every value must be a complete JSON string in double quotes, even when it mentions
+another word; use single quotes inside it. For example:
+[{"word": "Wednesday", "tip": "The first 'd' is silent, so say it like 'WENZ-day'."}]
+
 Only include words genuinely known for tripping up learners. Don't nitpick, and don't
 comment on accent — a separate module handles that. If nothing stands out, respond with
 an empty array: []
