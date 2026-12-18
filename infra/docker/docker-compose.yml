@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5432:5432"
+      # Bound to this PC only; other devices use the web container below.
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +21,7 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
 
@@ -53,7 +54,7 @@ services:
       WHISPER_MODEL: ${WHISPER_MODEL:-small.en}
       STT_PROVIDERS: ${STT_PROVIDERS:-groq,gemini,whisper}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -62,6 +63,18 @@ services:
     volumes:
       - ../../apps/api:/app
       - ../../services/ai:/services/ai
+
+  # The built web app plus /api forwarded to the API. Open http://localhost:8300
+  # here; other devices reach it over HTTPS with `tailscale serve` (see README).
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8300:80"
+    depends_on:
+      - api
 
 volumes:
   postgres_data:

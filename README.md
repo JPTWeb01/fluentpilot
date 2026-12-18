@@ -87,6 +87,25 @@ pytest   # fake providers only, no API key required
 See [`services/ai/README.md`](services/ai/README.md) for the orchestrator architecture and how
 to run a real-provider smoke test.
 
+## Use it from your phone or laptop (Tailscale)
+
+Docker runs the whole app on this PC; Tailscale gives your own devices, and
+nobody else, an HTTPS address for it (browsers only allow the microphone over
+HTTPS).
+
+1. Start everything from `infra/docker`:
+   `docker compose --env-file ../../.env up -d --build`
+   The app is now at http://localhost:8300 on this PC.
+2. Install Tailscale (https://tailscale.com/download) on this PC, your laptop
+   and your phone, and sign in to the same account on each.
+3. On this PC, once: `tailscale serve --bg 8300`
+   It prints the address, like `https://<pc-name>.<tailnet>.ts.net`. The first
+   time, Tailscale may ask you to turn on HTTPS for your tailnet in its admin page.
+4. Open that address on the laptop or phone (Tailscale must be connected there).
+
+The PC must be on, with Docker running, for the other devices to reach it.
+Postgres, Redis and the API listen on this PC only (127.0.0.1).
+
 ## Roadmap
 
 1. **Foundation** — monorepo, Docker, FastAPI, PostgreSQL, JWT auth
