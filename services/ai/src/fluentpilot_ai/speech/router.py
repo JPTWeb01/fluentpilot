@@ -8,8 +8,8 @@ from fluentpilot_ai.speech.types import SpeechAudio
 logger = logging.getLogger("fluentpilot_ai.speech.router")
 
 STT_CHAIN = ["groq", "gemini"]
-# Piper is TTS-only and local/offline — last in the chain since Groq/Gemini
-# have better voice quality, but it never depends on their quotas being up.
+# Default when no tts_chain is given. The API passes its own (settings.tts_providers),
+# which puts Piper first so the voice doesn't change when a cloud quota runs out.
 TTS_CHAIN = ["groq", "gemini", "piper"]
 
 

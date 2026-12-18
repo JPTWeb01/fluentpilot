@@ -34,10 +34,20 @@ class Settings(BaseSettings):
     groq_stt_model: str = "whisper-large-v3"
     groq_tts_model: str = "canopylabs/orpheus-v1-english"
 
-    # Piper — local/offline TTS-only fallback, no key needed. Voice model must be
-    # downloaded separately (see services/ai README); if missing, synthesis just
-    # fails like any other provider failure.
+    # Piper — local/offline TTS, no key needed. Voice model must be downloaded
+    # separately (see services/ai README); if missing, synthesis just fails like
+    # any other provider failure and the next provider in tts_providers speaks.
     piper_voice: str = "en_US-lessac-medium"
+
+    # Which voices read replies aloud, first choice first. Piper leads so the voice
+    # stays the same all session: each provider has its own voice, and the cloud
+    # ones run out within a day on the free tiers (Groq ~3,600 characters, Gemini
+    # 10 replies), which made the voice switch mid-conversation.
+    tts_providers: str = "piper,groq,gemini"
+
+    @property
+    def tts_provider_list(self) -> list[str]:
+        return [name.strip() for name in self.tts_providers.split(",") if name.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

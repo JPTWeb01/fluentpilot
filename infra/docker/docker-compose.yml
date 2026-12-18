@@ -48,6 +48,7 @@ services:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL}
       OLLAMA_MODEL: ${OLLAMA_MODEL}
       PIPER_VOICE: ${PIPER_VOICE}
+      TTS_PROVIDERS: ${TTS_PROVIDERS:-piper,groq,gemini}
     ports:
       - "8000:8000"
     depends_on:
