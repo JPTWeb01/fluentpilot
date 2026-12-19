@@ -11,3 +11,5 @@ apps/mobile
 packages
 dist
 docs
+# Downloaded voice/speech models (~670 MB) are mounted at run time, not baked in.
+services/ai/models

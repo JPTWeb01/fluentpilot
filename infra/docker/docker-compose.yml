@@ -1,7 +1,15 @@
+# Every container keeps at most 3 x 10 MB of logs instead of growing forever.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *default-logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -20,16 +28,23 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
   api:
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
     restart: unless-stopped
+    logging: *default-logging
     environment:
       ENVIRONMENT: ${ENVIRONMENT}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -60,10 +75,22 @@ services:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
+    # The code is baked into the image, so edits on this PC don't reach the
+    # running app until `docker compose ... up -d --build api`. Only the large
+    # downloaded voice/speech models are shared in, read-only.
     volumes:
-      - ../../apps/api:/app
-      - ../../services/ai:/services/ai
+      - ../../services/ai/models:/services/ai/models:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   # The built web app plus /api forwarded to the API. Open http://localhost:8300
   # here; other devices reach it over HTTPS with `tailscale serve` (see README).
@@ -72,10 +99,17 @@ services:
       context: ../..
       dockerfile: apps/web/Dockerfile
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - "127.0.0.1:8300:80"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   # Dumps the database to BACKUP_DIR (default: backups/ at the repo root) at
   # start and then every BACKUP_INTERVAL_HOURS, keeping BACKUP_KEEP_DAYS days.
@@ -83,6 +117,7 @@ services:
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *default-logging
     entrypoint: ["/bin/sh", "/backup.sh"]
     environment:
       PGHOST: postgres
