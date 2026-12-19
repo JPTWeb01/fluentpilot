@@ -8,5 +8,9 @@
   ],
   "devDependencies": {
     "jsdom": "^29.1.1"
+  },
+  "overrides": {
+    "react-native": "0.86.3",
+    "expo-asset": "~57.0.22"
   }
 }

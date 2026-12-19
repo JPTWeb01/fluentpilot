@@ -41,3 +41,6 @@ npm-debug.log*
 
 # Database backups (infra/docker backup service)
 /backups/
+
+# local dev tools (adb, etc.) - not part of the project
+.tools/
