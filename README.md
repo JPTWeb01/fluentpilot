@@ -106,6 +106,30 @@ HTTPS).
 The PC must be on, with Docker running, for the other devices to reach it.
 Postgres, Redis and the API listen on this PC only (127.0.0.1).
 
+### Updating the running app
+
+The containers run a copy of the code taken when they were built, so editing
+files on this PC doesn't change the app your devices use until you rebuild.
+From `infra/docker`, after pulling or changing code:
+
+```
+docker compose --env-file ../../.env up -d --build
+```
+
+Only the downloaded voice/speech models (`services/ai/models`) are shared into
+the API container, read-only. For day-to-day development use the hot-reloading
+servers above instead (`uvicorn --reload`, `npm run dev`).
+
+### Keeping it running
+
+- Every container restarts if it crashes, and on boot once Docker starts.
+- `docker compose --env-file ../../.env ps` shows each one's health; the API,
+  web, Postgres and Redis report `(healthy)` when they answer.
+- Logs are capped at 3 x 10 MB per container
+  (`docker compose --env-file ../../.env logs --tail 100 api`).
+- Rate limits count per account, so one signed-in user hitting a limit doesn't
+  block anyone else; sign-in and registration are limited per device address.
+
 ## Database backups
 
 The `backup` service in `infra/docker/docker-compose.yml` saves the database to
