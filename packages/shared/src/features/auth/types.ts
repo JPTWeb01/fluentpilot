@@ -19,4 +19,11 @@ export interface UserResponse {
   email: string;
   full_name: string | null;
   is_active: boolean;
+  english_level: EnglishLevel | null;
+}
+
+export type EnglishLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+export interface ProfileUpdate {
+  english_level: EnglishLevel;
 }

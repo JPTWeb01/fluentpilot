@@ -17,12 +17,48 @@ class VoiceTurnRequest(BaseModel):
     mime_type: str
     history: list[VoiceMessage] = Field(default_factory=list)
     mode: Literal["conversation", "interview"] = "conversation"
+    # Only used in conversation mode; unknown ids are rejected with 422.
+    scenario: str = Field(default="free_talk", max_length=40)
 
 
 class VoiceTurnResponse(BaseModel):
     transcript: str
     reply_text: str
     reply_audio_base64: str
+
+
+class OpeningRequest(BaseModel):
+    scenario: str = Field(default="free_talk", max_length=40)
+
+
+class OpeningResponse(BaseModel):
+    reply_text: str
+    reply_audio_base64: str
+
+
+class SpeakRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+class SpeakResponse(BaseModel):
+    audio_base64: str
+
+
+class ScenarioInfo(BaseModel):
+    id: str
+    title: str
+    description: str
+
+
+class LevelInfo(BaseModel):
+    code: str
+    name: str
+    description: str
+
+
+class LessonOptionsResponse(BaseModel):
+    levels: list[LevelInfo]
+    scenarios: list[ScenarioInfo]
 
 
 class RateLimitInfo(BaseModel):

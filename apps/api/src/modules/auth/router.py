@@ -6,6 +6,7 @@ from src.deps import get_current_user, get_db
 from src.modules.auth.models import User
 from src.modules.auth.schemas import (
     LoginRequest,
+    ProfileUpdate,
     RefreshRequest,
     RegisterRequest,
     TokenResponse,
@@ -48,4 +49,16 @@ async def logout(payload: RefreshRequest, db: AsyncSession = Depends(get_db)) ->
 
 @router.get("/me", response_model=UserResponse)
 async def me(current_user: User = Depends(get_current_user)) -> User:
+    return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+async def update_me(
+    payload: ProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    current_user.english_level = payload.english_level
+    await db.commit()
+    await db.refresh(current_user)
     return current_user

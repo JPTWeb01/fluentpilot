@@ -1,3 +1,5 @@
+import type { EnglishLevel } from "../auth/types";
+
 export interface VoiceMessage {
   role: "user" | "assistant";
   content: string;
@@ -8,6 +10,37 @@ export interface VoiceTurnRequest {
   mime_type: string;
   history: VoiceMessage[];
   mode?: "conversation" | "interview";
+  scenario?: string;
+}
+
+export interface OpeningRequest {
+  scenario: string;
+}
+
+export interface OpeningResponse {
+  reply_text: string;
+  reply_audio_base64: string;
+}
+
+export interface SpeakResponse {
+  audio_base64: string;
+}
+
+export interface LevelInfo {
+  code: EnglishLevel;
+  name: string;
+  description: string;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface LessonOptions {
+  levels: LevelInfo[];
+  scenarios: ScenarioInfo[];
 }
 
 export interface VoiceTurnResponse {

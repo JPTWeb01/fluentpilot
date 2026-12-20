@@ -2,7 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiRequest, getApiClientConfig } from "../../api/client";
 
-import type { LoginRequest, RegisterRequest, TokenResponse, UserResponse } from "./types";
+import type {
+  LoginRequest,
+  ProfileUpdate,
+  RegisterRequest,
+  TokenResponse,
+  UserResponse,
+} from "./types";
 
 async function fetchMe(): Promise<UserResponse> {
   return apiRequest<UserResponse>("/auth/me");
@@ -10,6 +16,16 @@ async function fetchMe(): Promise<UserResponse> {
 
 export function useMe(enabled: boolean) {
   return useQuery({ queryKey: ["auth", "me"], queryFn: fetchMe, enabled });
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: ProfileUpdate) =>
+      apiRequest<UserResponse>("/auth/me", { method: "PATCH", body: payload }),
+    onSuccess: (user) => queryClient.setQueryData(["auth", "me"], user),
+  });
 }
 
 function useStartSession() {

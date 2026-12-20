@@ -25,9 +25,9 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
 const NAV_LINKS = [
+  { to: "/learn", label: "Learn" },
   { to: "/practice", label: "Practice" },
   { to: "/interview", label: "Interview" },
-  { to: "/usage", label: "Usage" },
 ];
 
 export function AppShell({ children }: PropsWithChildren) {
@@ -76,6 +76,9 @@ export function AppShell({ children }: PropsWithChildren) {
             <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">
               <DropdownMenuLabel className="truncate">{user?.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link to="/usage">Usage</Link>
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setConfirmOpen(true)}>Log out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
