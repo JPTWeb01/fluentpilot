@@ -5,7 +5,16 @@ from src.core.ai import get_ai_orchestrator, get_speech_orchestrator
 from src.core.rate_limit import limiter
 from src.deps import get_current_user
 from src.modules.auth.models import User
-from src.modules.voice.schemas import UsageResponse, VoiceTurnRequest, VoiceTurnResponse
+from src.modules.voice.schemas import (
+    LessonOptionsResponse,
+    OpeningRequest,
+    OpeningResponse,
+    SpeakRequest,
+    SpeakResponse,
+    UsageResponse,
+    VoiceTurnRequest,
+    VoiceTurnResponse,
+)
 from src.modules.voice.service import VoiceService
 
 router = APIRouter(prefix="/voice", tags=["voice"])
@@ -20,7 +29,38 @@ async def create_turn(
     ai_orchestrator: AIOrchestrator = Depends(get_ai_orchestrator),
     speech_orchestrator: SpeechOrchestrator = Depends(get_speech_orchestrator),
 ) -> VoiceTurnResponse:
-    return await VoiceService(ai_orchestrator, speech_orchestrator).handle_turn(payload)
+    service = VoiceService(ai_orchestrator, speech_orchestrator, current_user.english_level)
+    return await service.handle_turn(payload)
+
+
+@router.get("/lessons", response_model=LessonOptionsResponse)
+async def lesson_options(current_user: User = Depends(get_current_user)) -> LessonOptionsResponse:
+    return VoiceService.lesson_options()
+
+
+@router.post("/opening", response_model=OpeningResponse)
+@limiter.limit("6/minute")
+async def open_lesson(
+    request: Request,
+    payload: OpeningRequest,
+    current_user: User = Depends(get_current_user),
+    ai_orchestrator: AIOrchestrator = Depends(get_ai_orchestrator),
+    speech_orchestrator: SpeechOrchestrator = Depends(get_speech_orchestrator),
+) -> OpeningResponse:
+    service = VoiceService(ai_orchestrator, speech_orchestrator, current_user.english_level)
+    return await service.open_lesson(payload.scenario)
+
+
+@router.post("/speak", response_model=SpeakResponse)
+@limiter.limit("30/minute")
+async def speak(
+    request: Request,
+    payload: SpeakRequest,
+    current_user: User = Depends(get_current_user),
+    ai_orchestrator: AIOrchestrator = Depends(get_ai_orchestrator),
+    speech_orchestrator: SpeechOrchestrator = Depends(get_speech_orchestrator),
+) -> SpeakResponse:
+    return await VoiceService(ai_orchestrator, speech_orchestrator).speak(payload.text)
 
 
 @router.get("/usage", response_model=UsageResponse)

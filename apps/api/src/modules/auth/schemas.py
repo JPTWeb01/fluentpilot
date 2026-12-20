@@ -1,4 +1,5 @@
 import uuid
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -32,3 +33,8 @@ class UserResponse(BaseModel):
     email: EmailStr
     full_name: str | None
     is_active: bool
+    english_level: str | None = None
+
+
+class ProfileUpdate(BaseModel):
+    english_level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]

@@ -4,6 +4,8 @@ import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { InterviewPage } from "@/pages/InterviewPage";
+import { LearnPage } from "@/pages/LearnPage";
+import { LessonPage } from "@/pages/LessonPage";
 import { PracticePage } from "@/pages/PracticePage";
 import { UsagePage } from "@/pages/UsagePage";
 
@@ -15,6 +17,22 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <DashboardPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/learn",
+    element: (
+      <ProtectedRoute>
+        <LearnPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/learn/:lessonId",
+    element: (
+      <ProtectedRoute>
+        <LessonPage />
       </ProtectedRoute>
     ),
   },

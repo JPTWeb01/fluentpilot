@@ -2,6 +2,7 @@ import type { AccentTip, GrammarCorrection, ProviderUsage, PronunciationTip, Voc
 import {
   useAccentCheck,
   useGrammarCheck,
+  useLessonOpening,
   usePronunciationCheck,
   useVocabularyCheck,
   useVoiceTurn,
@@ -9,12 +10,14 @@ import {
 } from "@fluentpilot/shared";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Mic, Square } from "lucide-react";
+import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { LessonPicker } from "@/features/lessons/LessonPicker";
 import { blobToBase64, base64ToBlob } from "@/features/voice/audio";
 import { handsFreeLabel } from "@/features/voice/hands-free";
 import { HandsFreeControls } from "@/features/voice/HandsFreeControls";
@@ -42,6 +45,8 @@ function formatRemaining(info: ProviderUsage[keyof ProviderUsage]): string {
 }
 
 export function PracticePage() {
+  // Lessons link here with ?scenario= so the teacher drills that topic.
+  const [searchParams] = useSearchParams();
   const [state, setState] = useState<RecorderState>("idle");
   const [history, setHistory] = useState<VoiceMessage[]>([]);
   const [replyAudioUrl, setReplyAudioUrl] = useState<string | null>(null);
@@ -55,11 +60,13 @@ export function PracticePage() {
   );
   const [accentCheckEnabled, setAccentCheckEnabled] = useState(false);
   const [accentTips, setAccentTips] = useState<Record<number, AccentTip[]>>({});
+  const [scenario, setScenario] = useState(searchParams.get("scenario") ?? "free_talk");
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const historyScrollRef = useRef<HTMLDivElement>(null);
   const voiceTurn = useVoiceTurn();
+  const lessonOpening = useLessonOpening();
   const usage = useVoiceUsage();
   const grammarCheck = useGrammarCheck();
   const vocabularyCheck = useVocabularyCheck();
@@ -121,6 +128,44 @@ export function PracticePage() {
     },
   });
 
+  const playReply = (audioBase64: string) => {
+    const replyBlob = base64ToBlob(audioBase64, "audio/wav");
+    const url = URL.createObjectURL(replyBlob);
+    setReplyAudioUrl((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return url;
+    });
+    const reply = new Audio(url);
+    setSpeaking(true);
+    reply.onended = () => setSpeaking(false);
+    reply.onerror = () => setSpeaking(false);
+    reply.play().catch(() => setSpeaking(false));
+  };
+
+  const chooseScenario = (id: string) => {
+    if (id === scenario) return;
+    setScenario(id);
+    setHistory([]);
+    setCorrections({});
+    setVocabSuggestions({});
+    setPronunciationTips({});
+    setAccentTips({});
+  };
+
+  const startLesson = async () => {
+    setState("processing");
+    try {
+      const response = await lessonOpening.mutateAsync({ scenario });
+      setHistory([{ role: "assistant", content: response.reply_text }]);
+      playReply(response.reply_audio_base64);
+      void usage.refetch();
+    } catch {
+      toast.error("The teacher couldn't start the lesson. Please try again.");
+    } finally {
+      setState("idle");
+    }
+  };
+
   const handleRecordingComplete = async (audioBlob: Blob, mimeType: string) => {
     try {
       const audioBase64 = await blobToBase64(audioBlob);
@@ -128,6 +173,7 @@ export function PracticePage() {
         audio_base64: audioBase64,
         mime_type: mimeType,
         history,
+        scenario,
       });
 
       const userMessageIndex = history.length;
@@ -175,17 +221,7 @@ export function PracticePage() {
           .catch(() => {});
       }
 
-      const replyBlob = base64ToBlob(response.reply_audio_base64, "audio/wav");
-      const url = URL.createObjectURL(replyBlob);
-      setReplyAudioUrl((previous) => {
-        if (previous) URL.revokeObjectURL(previous);
-        return url;
-      });
-      const reply = new Audio(url);
-      setSpeaking(true);
-      reply.onended = () => setSpeaking(false);
-      reply.onerror = () => setSpeaking(false);
-      reply.play().catch(() => setSpeaking(false));
+      playReply(response.reply_audio_base64);
       void usage.refetch();
     } catch {
       toast.error("Something went wrong processing your turn. Please try again.");
@@ -201,6 +237,12 @@ export function PracticePage() {
           <CardTitle>Practice speaking</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          <LessonPicker
+            scenario={scenario}
+            onScenarioChange={chooseScenario}
+            disabled={state !== "idle"}
+          />
+
           <div className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -238,9 +280,17 @@ export function PracticePage() {
             className="max-h-[50vh] min-h-[160px] overflow-y-auto rounded-md border bg-background/50 p-3"
           >
             {history.length === 0 ? (
-              <p className="flex h-full min-h-[130px] items-center justify-center text-center text-sm text-muted-foreground">
-                Tap the mic below to start practicing.
-              </p>
+              <div className="flex h-full min-h-[130px] flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">
+                <Button
+                  variant="outline"
+                  disabled={state !== "idle" || handsFree.active}
+                  onClick={() => void startLesson()}
+                >
+                  {lessonOpening.isPending && <Loader2 className="size-4 animate-spin" />}
+                  Let FluentPilot start the lesson
+                </Button>
+                <p>or tap the mic below and start speaking.</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {history.map((message, index) => (

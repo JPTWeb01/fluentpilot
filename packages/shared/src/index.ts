@@ -24,3 +24,5 @@ export * from "./features/accent/api";
 
 export * from "./features/usage/types";
 export * from "./features/usage/api";
+
+export * from "./features/lessons/content";
