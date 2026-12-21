@@ -4,6 +4,7 @@ import time
 from fluentpilot_ai.exceptions import AllProvidersFailedError, ProviderError
 from fluentpilot_ai.rate_limit import RateLimitSnapshot
 from fluentpilot_ai.speech.provider_interface import SpeechToTextProvider, TextToSpeechProvider
+from fluentpilot_ai.speech.scoring import PronunciationScore, score_pronunciation
 from fluentpilot_ai.speech.types import SpeechAudio
 from fluentpilot_ai.usage import LoggingUsageRecorder, SpeechUsageRecorder
 
@@ -67,6 +68,20 @@ class SpeechOrchestrator:
             return transcript
 
         raise AllProvidersFailedError("transcribe", errors)
+
+    async def score_pronunciation(self, audio_bytes: bytes, target: str) -> PronunciationScore:
+        """Grade a reading of ``target``. Only local Whisper reports per-word
+        confidence, so this never uses the cloud providers (and no quota)."""
+        provider = self._providers.get("whisper")
+        if provider is None or not hasattr(provider, "transcribe_words"):
+            raise AllProvidersFailedError("score_pronunciation", {})
+        started = time.perf_counter()
+        try:
+            heard = await provider.transcribe_words(audio_bytes)
+        except ProviderError as exc:
+            raise AllProvidersFailedError("score_pronunciation", {"whisper": exc}) from exc
+        self._record("stt", "whisper", started)
+        return score_pronunciation(target, heard)
 
     async def synthesize(self, text: str) -> SpeechAudio:
         errors: dict[str, Exception] = {}

@@ -10,6 +10,7 @@ from src.db.base import Base
 
 # Import every module's models here so they register on Base.metadata for autogenerate.
 from src.modules.auth import models as auth_models  # noqa: F401
+from src.modules.drills import models as drill_models  # noqa: F401
 
 config = context.config
 settings = get_settings()

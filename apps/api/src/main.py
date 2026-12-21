@@ -10,6 +10,7 @@ from src.core.logging import configure_logging
 from src.core.rate_limit import limiter
 from src.modules.accent.router import router as accent_router
 from src.modules.auth.router import router as auth_router
+from src.modules.drills.router import router as drills_router
 from src.modules.grammar.router import router as grammar_router
 from src.modules.pronunciation.router import router as pronunciation_router
 from src.modules.usage.router import router as usage_router
@@ -46,6 +47,7 @@ def create_app() -> FastAPI:
     app.include_router(pronunciation_router, prefix="/api/v1")
     app.include_router(accent_router, prefix="/api/v1")
     app.include_router(usage_router, prefix="/api/v1")
+    app.include_router(drills_router, prefix="/api/v1")
 
     @app.get("/health", tags=["health"])
     async def health() -> dict[str, str]:
