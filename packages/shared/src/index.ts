@@ -26,3 +26,7 @@ export * from "./features/usage/types";
 export * from "./features/usage/api";
 
 export * from "./features/lessons/content";
+
+export * from "./features/drills/types";
+export * from "./features/drills/api";
+export * from "./features/drills/content";

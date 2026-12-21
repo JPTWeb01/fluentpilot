@@ -14,6 +14,7 @@ from fluentpilot_ai.speech.provider_interface import (
     TextToSpeechProvider,
 )
 from fluentpilot_ai.speech.router import SpeechOrchestrator
+from fluentpilot_ai.speech.scoring import HeardWord, PronunciationScore, WordScore
 from fluentpilot_ai.speech.types import SpeechAudio
 from fluentpilot_ai.types import AIMessage, AIRequest, AIResponse, TokenUsage
 
@@ -32,6 +33,9 @@ __all__ = [
     "RateLimitSnapshot",
     "SpeechOrchestrator",
     "SpeechAudio",
+    "HeardWord",
+    "PronunciationScore",
+    "WordScore",
     "SpeechProvider",
     "SpeechToTextProvider",
     "TextToSpeechProvider",

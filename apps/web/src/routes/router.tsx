@@ -3,10 +3,12 @@ import { createBrowserRouter } from "react-router";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { DrillPage } from "@/pages/DrillPage";
 import { InterviewPage } from "@/pages/InterviewPage";
 import { LearnPage } from "@/pages/LearnPage";
 import { LessonPage } from "@/pages/LessonPage";
 import { PracticePage } from "@/pages/PracticePage";
+import { SoundsPage } from "@/pages/SoundsPage";
 import { UsagePage } from "@/pages/UsagePage";
 
 import { ProtectedRoute } from "./ProtectedRoute";
@@ -33,6 +35,22 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <LessonPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/sounds",
+    element: (
+      <ProtectedRoute>
+        <SoundsPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/sounds/:drillId",
+    element: (
+      <ProtectedRoute>
+        <DrillPage />
       </ProtectedRoute>
     ),
   },

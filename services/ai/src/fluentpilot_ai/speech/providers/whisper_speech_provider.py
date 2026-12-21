@@ -9,6 +9,7 @@ import numpy as np
 
 from fluentpilot_ai.exceptions import ProviderAPIError
 from fluentpilot_ai.speech.provider_interface import SpeechToTextProvider
+from fluentpilot_ai.speech.scoring import HeardWord
 
 # small.en, not base.en: in testing base.en "corrected" a learner's mistake
 # ("are cancel" -> "are cancelled"), which would hide it from the grammar check.
@@ -97,12 +98,43 @@ class WhisperSpeechProvider(SpeechToTextProvider):
     async def transcribe(self, audio_bytes: bytes, mime_type: str) -> str:
         return await asyncio.to_thread(self._transcribe_sync, audio_bytes)
 
-    def _transcribe_sync(self, audio_bytes: bytes) -> str:
-        model = self._load()
+    async def transcribe_words(self, audio_bytes: bytes) -> list[HeardWord]:
+        """Each word heard, with how sure Whisper was of it (0-1), for scoring."""
+        return await asyncio.to_thread(self._transcribe_words_sync, audio_bytes)
+
+    def _samples(self, audio_bytes: bytes) -> np.ndarray:
         try:
-            samples = decode_audio(audio_bytes)
+            return decode_audio(audio_bytes)
         except Exception as exc:
             raise ProviderAPIError(f"Whisper could not read the audio: {exc}") from exc
+
+    def _transcribe_words_sync(self, audio_bytes: bytes) -> list[HeardWord]:
+        model = self._load()
+        samples = self._samples(audio_bytes)
+        if samples.size == 0:
+            return []
+        try:
+            segments, _ = model.transcribe(
+                samples,
+                language="en",
+                vad_filter=True,
+                condition_on_previous_text=False,
+                word_timestamps=True,
+                # Greedy, no fallback: retries at higher temperature can "fix" a word.
+                beam_size=1,
+                temperature=0.0,
+            )
+            return [
+                HeardWord(word.word.strip(), float(word.probability))
+                for segment in segments
+                for word in (segment.words or [])
+            ]
+        except Exception as exc:
+            raise ProviderAPIError(f"Whisper could not transcribe the audio: {exc}") from exc
+
+    def _transcribe_sync(self, audio_bytes: bytes) -> str:
+        model = self._load()
+        samples = self._samples(audio_bytes)
         if samples.size == 0:
             return ""
         try:

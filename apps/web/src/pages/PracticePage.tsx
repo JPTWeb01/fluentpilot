@@ -21,21 +21,10 @@ import { LessonPicker } from "@/features/lessons/LessonPicker";
 import { blobToBase64, base64ToBlob } from "@/features/voice/audio";
 import { handsFreeLabel } from "@/features/voice/hands-free";
 import { HandsFreeControls } from "@/features/voice/HandsFreeControls";
-import { microphoneErrorMessage } from "@/features/voice/microphone";
+import { microphoneErrorMessage, pickSupportedMimeType } from "@/features/voice/microphone";
 import { useHandsFree } from "@/features/voice/useHandsFree";
 
 type RecorderState = "idle" | "recording" | "processing";
-
-const CANDIDATE_MIME_TYPES = [
-  "audio/webm;codecs=opus",
-  "audio/webm",
-  "audio/mp4",
-  "audio/ogg;codecs=opus",
-];
-
-function pickSupportedMimeType(): string | null {
-  return CANDIDATE_MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type)) ?? null;
-}
 
 function formatRemaining(info: ProviderUsage[keyof ProviderUsage]): string {
   if (!info || info.remaining_requests == null) return "—";

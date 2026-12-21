@@ -34,6 +34,12 @@ export function DashboardPage() {
               Learn the basics
             </Link>
             <Link
+              to="/sounds"
+              className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+            >
+              Pronunciation score
+            </Link>
+            <Link
               to="/interview"
               className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
             >
