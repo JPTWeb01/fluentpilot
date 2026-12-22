@@ -10,6 +10,8 @@ import { LessonPage } from "@/pages/LessonPage";
 import { PracticePage } from "@/pages/PracticePage";
 import { SoundsPage } from "@/pages/SoundsPage";
 import { UsagePage } from "@/pages/UsagePage";
+import { WordReviewPage } from "@/pages/WordReviewPage";
+import { WordsPage } from "@/pages/WordsPage";
 
 import { ProtectedRoute } from "./ProtectedRoute";
 
@@ -51,6 +53,22 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <DrillPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/words",
+    element: (
+      <ProtectedRoute>
+        <WordsPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/words/review",
+    element: (
+      <ProtectedRoute>
+        <WordReviewPage />
       </ProtectedRoute>
     ),
   },

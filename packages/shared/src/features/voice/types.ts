@@ -11,10 +11,13 @@ export interface VoiceTurnRequest {
   history: VoiceMessage[];
   mode?: "conversation" | "interview";
   scenario?: string;
+  /** Words the learner is studying, for the teacher to use. */
+  focus_words?: string[];
 }
 
 export interface OpeningRequest {
   scenario: string;
+  focus_words?: string[];
 }
 
 export interface OpeningResponse {

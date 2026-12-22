@@ -30,3 +30,8 @@ export * from "./features/lessons/content";
 export * from "./features/drills/types";
 export * from "./features/drills/api";
 export * from "./features/drills/content";
+
+export * from "./features/words/types";
+export * from "./features/words/api";
+export * from "./features/words/content";
+export * from "./features/words/schedule";

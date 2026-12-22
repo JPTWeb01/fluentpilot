@@ -1,10 +1,15 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 # Base64 of raw audio; ~15MB of decoded audio is a generous cap for a single
 # push-to-talk utterance, this just guards against wildly oversized payloads.
 MAX_AUDIO_BASE64_LENGTH = 20_000_000
+
+
+# A study word: letters, spaces, hyphens and apostrophes ("look after", "well-known").
+FocusWord = Annotated[str, StringConstraints(max_length=40, pattern=r"^[A-Za-z][A-Za-z '\-]*$")]
+FocusWords = Annotated[list[FocusWord], Field(max_length=12)]
 
 
 class VoiceMessage(BaseModel):
@@ -19,6 +24,7 @@ class VoiceTurnRequest(BaseModel):
     mode: Literal["conversation", "interview"] = "conversation"
     # Only used in conversation mode; unknown ids are rejected with 422.
     scenario: str = Field(default="free_talk", max_length=40)
+    focus_words: FocusWords = Field(default_factory=list)
 
 
 class VoiceTurnResponse(BaseModel):
@@ -29,6 +35,7 @@ class VoiceTurnResponse(BaseModel):
 
 class OpeningRequest(BaseModel):
     scenario: str = Field(default="free_talk", max_length=40)
+    focus_words: FocusWords = Field(default_factory=list)
 
 
 class OpeningResponse(BaseModel):

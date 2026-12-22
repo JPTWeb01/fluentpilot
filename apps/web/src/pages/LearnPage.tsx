@@ -20,6 +20,18 @@ export function LearnPage() {
           </span>
           <span className="shrink-0 text-sm font-medium text-primary">Start</span>
         </Link>
+        <Link
+          to="/words"
+          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Vocabulary</span>
+            <span className="block text-xs text-muted-foreground">
+              Learn useful words by topic and review them at the right time, so you remember them.
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
+        </Link>
         {COURSES.map((course) => (
           <Card key={course.id}>
             <CardHeader>

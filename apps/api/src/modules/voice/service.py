@@ -49,12 +49,12 @@ class VoiceService:
         self._speech = speech_orchestrator
         self._level = level
 
-    def _system_prompt(self, mode: str, scenario: str) -> str:
+    def _system_prompt(self, mode: str, scenario: str, focus_words: list[str] = ()) -> str:
         if mode == "interview":
             return INTERVIEW_PROMPT
         if scenario not in SCENARIOS:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown scenario.")
-        return teacher_prompt(self._level, scenario)
+        return teacher_prompt(self._level, scenario, focus_words)
 
     @staticmethod
     def lesson_options() -> LessonOptionsResponse:
@@ -69,9 +69,9 @@ class VoiceService:
             ],
         )
 
-    async def open_lesson(self, scenario: str) -> OpeningResponse:
+    async def open_lesson(self, scenario: str, focus_words: list[str] = ()) -> OpeningResponse:
         """The teacher's first line, so the lesson starts without the learner speaking."""
-        system_prompt = self._system_prompt("conversation", scenario)
+        system_prompt = self._system_prompt("conversation", scenario, focus_words)
         try:
             reply = await self._ai.complete(
                 AIRequest(
@@ -104,7 +104,7 @@ class VoiceService:
         return SpeakResponse(audio_base64=base64.b64encode(audio.audio_bytes).decode("ascii"))
 
     async def handle_turn(self, payload: VoiceTurnRequest) -> VoiceTurnResponse:
-        system_prompt = self._system_prompt(payload.mode, payload.scenario)
+        system_prompt = self._system_prompt(payload.mode, payload.scenario, payload.focus_words)
         try:
             audio_bytes = base64.b64decode(payload.audio_base64, validate=True)
         except Exception as exc:
