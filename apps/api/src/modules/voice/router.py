@@ -48,7 +48,7 @@ async def open_lesson(
     speech_orchestrator: SpeechOrchestrator = Depends(get_speech_orchestrator),
 ) -> OpeningResponse:
     service = VoiceService(ai_orchestrator, speech_orchestrator, current_user.english_level)
-    return await service.open_lesson(payload.scenario)
+    return await service.open_lesson(payload.scenario, payload.focus_words)
 
 
 @router.post("/speak", response_model=SpeakResponse)

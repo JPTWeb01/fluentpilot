@@ -1,5 +1,6 @@
 import type { AccentTip, GrammarCorrection, ProviderUsage, PronunciationTip, VocabularySuggestion, VoiceMessage } from "@fluentpilot/shared";
 import {
+  focusWords,
   useAccentCheck,
   useGrammarCheck,
   useLessonOpening,
@@ -7,6 +8,7 @@ import {
   useVocabularyCheck,
   useVoiceTurn,
   useVoiceUsage,
+  useWords,
 } from "@fluentpilot/shared";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Mic, Square } from "lucide-react";
@@ -23,6 +25,7 @@ import { handsFreeLabel } from "@/features/voice/hands-free";
 import { HandsFreeControls } from "@/features/voice/HandsFreeControls";
 import { microphoneErrorMessage, pickSupportedMimeType } from "@/features/voice/microphone";
 import { useHandsFree } from "@/features/voice/useHandsFree";
+import { SaveWordButton } from "@/features/words/SaveWordButton";
 
 type RecorderState = "idle" | "recording" | "processing";
 
@@ -56,6 +59,9 @@ export function PracticePage() {
   const historyScrollRef = useRef<HTMLDivElement>(null);
   const voiceTurn = useVoiceTurn();
   const lessonOpening = useLessonOpening();
+  const studyWords = useWords();
+  // The "My words" lesson has the teacher use the learner's study words.
+  const focus = scenario === "my_words" ? focusWords(studyWords.data?.words ?? []) : undefined;
   const usage = useVoiceUsage();
   const grammarCheck = useGrammarCheck();
   const vocabularyCheck = useVocabularyCheck();
@@ -144,7 +150,7 @@ export function PracticePage() {
   const startLesson = async () => {
     setState("processing");
     try {
-      const response = await lessonOpening.mutateAsync({ scenario });
+      const response = await lessonOpening.mutateAsync({ scenario, focus_words: focus });
       setHistory([{ role: "assistant", content: response.reply_text }]);
       playReply(response.reply_audio_base64);
       void usage.refetch();
@@ -163,6 +169,7 @@ export function PracticePage() {
         mime_type: mimeType,
         history,
         scenario,
+        focus_words: focus,
       });
 
       const userMessageIndex = history.length;
@@ -312,6 +319,7 @@ export function PracticePage() {
                           <p key={suggestionIndex}>
                             "{suggestion.original}" → "{suggestion.suggestion}" —{" "}
                             {suggestion.explanation}
+                            <SaveWordButton word={suggestion.suggestion} meaning={suggestion.explanation} />
                           </p>
                         ))}
                       </div>

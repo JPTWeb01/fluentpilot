@@ -5,6 +5,7 @@ Each scenario adds a role or topic on top of the base teacher prompt
 (``fluentpilot_ai/prompts/conversation.txt``).
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -31,7 +32,7 @@ LEVELS: dict[str, Level] = {
             "Just starting: simple words and short sentences.",
             "Use very short, simple sentences and only the most common everyday words. "
             "Use the present tense where you can. Ask yes/no questions or offer two "
-            "choices (\"Do you like tea or coffee?\"). If you use a new word, explain it "
+            'choices ("Do you like tea or coffee?"). If you use a new word, explain it '
             "with simpler words right away.",
         ),
         Level(
@@ -83,9 +84,9 @@ _DIRECT_CORRECTION = (
     "This lesson replaces the earlier rule about not pointing out mistakes: here you "
     "correct mistakes directly but kindly. When the learner's sentence has a mistake, "
     "your whole reply is: the correct sentence, the reason in a few simple words, and a "
-    "request to say it again. Do not ask a new question yet. For example, after \"I live "
-    "at Canada\" say: \"Almost! We say, I live in Canada. We use in for a country. Can "
-    "you say it again?\" When the sentence is right, say so briefly and move on. Avoid "
+    'request to say it again. Do not ask a new question yet. For example, after "I live '
+    'at Canada" say: "Almost! We say, I live in Canada. We use in for a country. Can '
+    'you say it again?" When the sentence is right, say so briefly and move on. Avoid '
     "grammar terms a beginner would not know."
 )
 
@@ -182,8 +183,18 @@ SCENARIOS: dict[str, Scenario] = {
             "cities and countries, on for surfaces, at for an exact point such as the door "
             "or the bus stop. Time: in for months, years and parts of the day, on for days "
             "and dates, at for clock times. For is how much time, since is the starting "
-            "point. Keep your own questions natural: ask \"Where do you work?\", never "
-            f"\"Where do you work at?\". {_DIRECT_CORRECTION}",
+            'point. Keep your own questions natural: ask "Where do you work?", never '
+            f'"Where do you work at?". {_DIRECT_CORRECTION}',
+        ),
+        Scenario(
+            "my_words",
+            "My words",
+            "Use the words you are learning in a real conversation.",
+            "Have a relaxed conversation that gives the learner reasons to use their study "
+            "words. Use one of the words in your question, or ask something the learner can "
+            "answer with one. When they use a word correctly, say so in a few words. If they "
+            "use it wrongly, show the right way in one short example. If there are no study "
+            "words, teach one useful everyday word at a time.",
         ),
         Scenario(
             "sentence_building",
@@ -200,15 +211,25 @@ SCENARIOS: dict[str, Scenario] = {
 }
 
 
-def teacher_prompt(level: str | None, scenario_id: str) -> str:
-    """The full system prompt for a lesson at ``level`` in ``scenario_id``."""
+def teacher_prompt(level: str | None, scenario_id: str, focus_words: Sequence[str] = ()) -> str:
+    """The full system prompt for a lesson at ``level`` in ``scenario_id``.
+
+    ``focus_words`` are words the learner is studying; the teacher works them in.
+    """
     lvl = LEVELS.get(level or DEFAULT_LEVEL, LEVELS[DEFAULT_LEVEL])
     scenario = SCENARIOS[scenario_id]
-    return (
+    prompt = (
         f"{load_prompt('conversation')}\n\n"
         f"The learner's level is {lvl.code} ({lvl.name}). {lvl.guidance}\n\n"
         f"Today's lesson: {scenario.title}. {scenario.instructions}"
     )
+    if focus_words:
+        prompt += (
+            "\n\nThe learner is studying these words: "
+            f"{', '.join(focus_words)}. Use a few of them naturally over the conversation, "
+            "one at a time, and invite the learner to use them too."
+        )
+    return prompt
 
 
 OPENING_INSTRUCTION = (
