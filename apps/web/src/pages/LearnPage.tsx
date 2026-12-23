@@ -1,136 +1,87 @@
 import { COURSES } from "@fluentpilot/shared";
+import { ArrowRight, CalendarCheck } from "lucide-react";
 import { Link } from "react-router";
 
+import { ActivityTile } from "@/components/ActivityTile";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/PageHeader";
+import { ACTIVITIES } from "@/lib/activities";
+
+const SKILLS = [
+  ACTIVITIES.sounds,
+  ACTIVITIES.shadowing,
+  ACTIVITIES.listening,
+  ACTIVITIES.writing,
+  ACTIVITIES.words,
+  ACTIVITIES.placement,
+];
 
 export function LearnPage() {
   return (
     <AppShell>
-      <div className="flex flex-col gap-4">
-        <Link
-          to="/today"
-          className="flex items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-primary-foreground transition-colors hover:opacity-90"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Today's lesson</span>
-            <span className="block text-xs opacity-90">
-              About 15 minutes: review words, practise a sound, then talk with the teacher.
-            </span>
+      <PageHeader
+        title="Learn"
+        description="Short lessons that explain English simply, and practice for every skill: speaking, listening and writing."
+      />
+
+      <Link
+        to="/today"
+        className="group flex items-center gap-4 rounded-3xl bg-primary p-5 text-primary-foreground shadow-lift transition-transform hover:-translate-y-0.5 sm:p-6"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15">
+          <CalendarCheck className="size-6" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg font-semibold sm:text-xl">Today's lesson</span>
+          <span className="block text-sm text-primary-foreground/80">
+            About 15 minutes: review words, practise a sound, then talk with the teacher.
           </span>
-          <span className="shrink-0 text-sm font-medium">Start</span>
-        </Link>
-        <Link
-          to="/placement"
-          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Find your level</span>
-            <span className="block text-xs text-muted-foreground">
-              A short test, from beginner to advanced. The teacher then speaks at your level.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
-        </Link>
-        <Link
-          to="/sounds"
-          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Pronunciation drills</span>
-            <span className="block text-xs text-muted-foreground">
-              Practise hard sounds like TH, V, R and L, and get a score for each sentence.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
-        </Link>
-        <Link
-          to="/shadowing"
-          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Shadowing</span>
-            <span className="block text-xs text-muted-foreground">
-              Hear a line, then say it right after the teacher to copy natural speed and melody.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
-        </Link>
-        <Link
-          to="/listening"
-          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Listening</span>
-            <span className="block text-xs text-muted-foreground">
-              Dictation and short talks with questions, to understand fast, natural English.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
-        </Link>
-        <Link
-          to="/writing"
-          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Writing</span>
-            <span className="block text-xs text-muted-foreground">
-              Write for a task and get marked: mistakes explained simply, plus a stronger version.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
-        </Link>
-        <Link
-          to="/words"
-          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Vocabulary</span>
-            <span className="block text-xs text-muted-foreground">
-              Learn useful words by topic and review them at the right time, so you remember them.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
-        </Link>
-        <Link
-          to="/progress"
-          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Your progress</span>
-            <span className="block text-xs text-muted-foreground">
-              Your practice streak, pronunciation scores over time, and the sounds to work on next.
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
-        </Link>
-        {COURSES.map((course) => (
-          <Card key={course.id}>
-            <CardHeader>
-              <CardTitle>{course.title}</CardTitle>
-              <p className="text-sm text-muted-foreground">{course.description}</p>
-            </CardHeader>
-            <CardContent>
-              <ol className="grid gap-2 sm:grid-cols-2">
-                {course.lessons.map((lesson, index) => (
-                  <li key={lesson.id}>
-                    <Link
-                      to={`/learn/${lesson.id}`}
-                      className="flex h-full gap-3 rounded-md border border-border bg-background px-3 py-2.5 transition-colors hover:bg-muted"
-                    >
-                      <span className="text-sm font-semibold text-muted-foreground">{index + 1}</span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium">{lesson.title}</span>
-                        <span className="block text-xs text-muted-foreground">{lesson.summary}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+        </span>
+        <span className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-primary sm:inline-flex">
+          Start <ArrowRight className="size-4" />
+        </span>
+        <ArrowRight className="size-5 shrink-0 sm:hidden" />
+      </Link>
+
+      <section aria-labelledby="skills-title" className="mt-10">
+        <h2 id="skills-title" className="font-display text-xl font-semibold">
+          Practise a skill
+        </h2>
+        <ul className="mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3">
+          {SKILLS.map((activity) => (
+            <li key={activity.to}>
+              <ActivityTile activity={activity} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {COURSES.map((course) => (
+        <section key={course.id} aria-labelledby={`course-${course.id}`} className="mt-10">
+          <h2 id={`course-${course.id}`} className="font-display text-xl font-semibold">
+            {course.title}
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{course.description}</p>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+            {course.lessons.map((lesson, index) => (
+              <li key={lesson.id}>
+                <Link
+                  to={`/learn/${lesson.id}`}
+                  className="group flex h-full items-start gap-3.5 rounded-2xl border border-border/70 bg-card p-4 shadow-card transition-[box-shadow,border-color] hover:border-input hover:shadow-lift"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted font-display text-sm font-semibold text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    {index + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{lesson.title}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{lesson.summary}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
     </AppShell>
   );
 }

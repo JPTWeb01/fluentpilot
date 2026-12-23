@@ -27,7 +27,7 @@ function Stat({ value, label, to }: { value: string | number; label: string; to?
       <span className="block text-xs text-muted-foreground">{label}</span>
     </>
   );
-  const className = "rounded-md border border-border bg-background px-3 py-2.5 text-center";
+  const className = "rounded-xl border border-border bg-background px-3 py-2.5 text-center";
   return to ? (
     <Link to={to} className={`${className} transition-colors hover:bg-muted`}>
       {body}
@@ -110,7 +110,7 @@ export function ProgressPage() {
               {next && (
                 <Link
                   to={`/sounds/${next.drill.id}`}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm transition-colors hover:bg-primary/10"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm transition-colors hover:bg-primary/10"
                 >
                   <span>
                     Practise next: <span className="font-medium">{next.drill.sounds}</span>

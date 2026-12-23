@@ -194,10 +194,10 @@ export function PlacementPage() {
           )}
 
           <div className="flex flex-wrap gap-2">
-            <Link to="/learn" className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground">
+            <Link to="/learn" className="inline-flex h-10 items-center justify-center rounded-full border border-input bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground">
               Lessons for my level
             </Link>
-            <Link to="/progress" className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground">
+            <Link to="/progress" className="inline-flex h-10 items-center justify-center rounded-full border border-input bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground">
               My progress
             </Link>
           </div>

@@ -47,7 +47,7 @@ export function LessonPage() {
                 <li key={rule}>{rule}</li>
               ))}
             </ul>
-            <p className="rounded-md bg-primary/10 px-3 py-2 text-sm">
+            <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm">
               <span className="font-medium">Tip:</span> {lesson.trick}
             </p>
           </Section>
@@ -96,7 +96,7 @@ export function LessonPage() {
           <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row">
             <Link
               to={`/practice?scenario=${course.scenario}`}
-              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-button hover:bg-primary/90"
             >
               Practise speaking with the teacher
             </Link>
@@ -104,7 +104,7 @@ export function LessonPage() {
               <Link
                 to={`/learn/${next.id}`}
                 onClick={() => window.scrollTo(0, 0)}
-                className="inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-center text-sm font-medium hover:bg-muted"
+                className="inline-flex min-h-10 items-center justify-center rounded-full border border-border bg-background px-4 py-2 text-center text-sm font-medium hover:bg-muted"
               >
                 Next: {next.title}
               </Link>

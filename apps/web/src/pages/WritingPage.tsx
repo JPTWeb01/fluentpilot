@@ -38,7 +38,7 @@ export function WritingPage() {
                   <li key={task.id}>
                     <Link
                       to={`/writing/${task.id}`}
-                      className="flex h-full flex-col rounded-md border border-border bg-background px-3 py-2.5 transition-colors hover:bg-muted"
+                      className="flex h-full flex-col rounded-xl border border-border bg-background px-3 py-2.5 transition-colors hover:bg-muted"
                     >
                       <span className="text-sm font-medium">{task.title}</span>
                       <span className="text-xs text-muted-foreground">

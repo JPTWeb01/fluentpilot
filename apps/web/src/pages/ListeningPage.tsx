@@ -32,7 +32,7 @@ function Choice<T extends string>({
           role="radio"
           aria-checked={value === option.id}
           onClick={() => onChange(option.id)}
-          className={`h-9 rounded-md border px-3 text-sm transition-colors ${
+          className={`h-9 rounded-xl border px-3 text-sm transition-colors ${
             value === option.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:bg-muted"
           }`}
         >
@@ -45,7 +45,7 @@ function Choice<T extends string>({
 
 function Marked({ result }: { result: DictationResult }) {
   return (
-    <div className="flex flex-col gap-2 rounded-md bg-muted/50 p-3" role="status">
+    <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3" role="status">
       <p className="text-sm font-medium">
         <span className={`mr-2 font-semibold ${BAND_TEXT[scoreBand(result.score)]}`}>{result.score}</span>
         {result.score === 100
@@ -107,7 +107,7 @@ function Dictation({ level, slow, onFinish }: { level: EnglishLevel; slow: boole
         </p>
         <ol className="flex flex-col gap-1.5">
           {sentences.map((s, i) => (
-            <li key={s} className="flex items-start justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm">
+            <li key={s} className="flex items-start justify-between gap-3 rounded-xl border border-border px-3 py-2 text-sm">
               <span>{s}</span>
               <span className={`shrink-0 font-semibold ${BAND_TEXT[scoreBand(results[i].score)]}`}>{results[i].score}</span>
             </li>
@@ -252,7 +252,7 @@ function Quiz({ quiz, slow, onFinish }: { quiz: ListeningQuiz; slow: boolean; on
                     aria-checked={chosen}
                     disabled={checked}
                     onClick={() => setAnswers(Object.assign([...answers], { [qi]: oi }))}
-                    className={`flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors ${style}`}
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors ${style}`}
                   >
                     {option}
                     {checked && oi === q.answer && <Check className="size-4 shrink-0 text-emerald-700" aria-label="right answer" />}
@@ -283,7 +283,7 @@ function Quiz({ quiz, slow, onFinish }: { quiz: ListeningQuiz; slow: boolean; on
             {right} of {quiz.questions.length} right.{" "}
             {right === quiz.questions.length ? "Excellent listening!" : "Read the talk below, then play it again and follow along."}
           </p>
-          <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
+          <div className="rounded-xl border border-border bg-muted/60 p-3 text-sm">
             <p className="mb-1 text-xs font-semibold text-muted-foreground">What the teacher said</p>
             {quiz.lines.map((line) => (
               <p key={line}>{line}</p>

@@ -51,7 +51,7 @@ function Summary({ passage, results, onAgain }: { passage: ShadowPassage; result
       </p>
       <ol className="flex flex-col gap-1.5">
         {passage.lines.map((line, i) => (
-          <li key={line} className="flex items-start justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm">
+          <li key={line} className="flex items-start justify-between gap-3 rounded-xl border border-border px-3 py-2 text-sm">
             <span>{line}</span>
             <span className={`shrink-0 font-semibold ${results[i] ? BAND_TEXT[scoreBand(results[i]!.score)] : "text-muted-foreground"}`}>
               {results[i]?.score ?? "–"}
@@ -67,7 +67,7 @@ function Summary({ passage, results, onAgain }: { passage: ShadowPassage; result
         {next && (
           <Link
             to={`/shadowing/${next.id}`}
-            className="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium hover:bg-muted"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-background px-4 text-sm font-medium hover:bg-muted"
           >
             Next: {next.title} ({next.level})
           </Link>
@@ -171,7 +171,7 @@ function Session({ passage }: { passage: ShadowPassage }) {
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-background p-4">
+      <div className="rounded-xl border border-border bg-background p-4">
         <p className={`text-lg font-medium ${showText ? "" : "select-none text-muted-foreground"}`} aria-live="polite">
           {showText ? line : "Words hidden. Listen carefully, then copy what you hear."}
         </p>

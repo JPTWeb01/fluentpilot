@@ -39,7 +39,7 @@ export function Result({ result }: { result: ScoreResponse }) {
   const notes = wordNotes(result.words);
 
   return (
-    <div className="flex flex-col gap-2 rounded-md bg-muted/50 p-3" role="status">
+    <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-3" role="status">
       <div className="flex items-center gap-2">
         <ScoreBadge score={result.score} />
         <p className="text-sm font-medium">{BAND_MESSAGES[scoreBand(result.score)]}</p>
@@ -101,7 +101,7 @@ export function ScoredSentence({
   const busy = scoreReading.isPending;
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border p-3">
+    <div className="flex flex-col gap-2 rounded-xl border border-border p-3">
       <div className="flex items-start gap-2">
         <SpeakButton text={text} />
         <div className="min-w-0 flex-1">

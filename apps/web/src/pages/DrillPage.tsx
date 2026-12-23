@@ -63,7 +63,7 @@ export function DrillPage() {
               {drill.pairs.map(([target, other]) => (
                 <li
                   key={target}
-                  className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
+                  className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
                 >
                   <SpeakButton text={target} />
                   <span className="font-medium">{target}</span>
@@ -97,7 +97,7 @@ export function DrillPage() {
               <Link
                 to={`/sounds/${next.id}`}
                 onClick={() => window.scrollTo(0, 0)}
-                className="inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-center text-sm font-medium hover:bg-muted"
+                className="inline-flex min-h-10 items-center justify-center rounded-full border border-border bg-background px-4 py-2 text-center text-sm font-medium hover:bg-muted"
               >
                 Next: {next.sounds}
               </Link>

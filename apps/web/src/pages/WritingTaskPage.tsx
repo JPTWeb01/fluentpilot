@@ -38,7 +38,7 @@ function Feedback({ feedback }: { feedback: WritingFeedback }) {
           <h3 className="text-sm font-semibold">Fix these</h3>
           <ul className="flex flex-col gap-2">
             {feedback.corrections.map((c, i) => (
-              <li key={i} className="rounded-md border border-border p-3 text-sm">
+              <li key={i} className="rounded-xl border border-border p-3 text-sm">
                 <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-red-700 line-through">{c.original}</span>
                   <span aria-hidden>→</span>
@@ -55,7 +55,7 @@ function Feedback({ feedback }: { feedback: WritingFeedback }) {
       {feedback.improved && (
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold">A stronger version</h3>
-          <p className="whitespace-pre-line rounded-md bg-muted/50 p-3 text-sm">{feedback.improved}</p>
+          <p className="whitespace-pre-line rounded-xl bg-muted/50 p-3 text-sm">{feedback.improved}</p>
           <p className="text-xs text-muted-foreground">
             Compare it with yours. Pick two or three phrases you like and use them in your next draft.
           </p>
@@ -63,7 +63,7 @@ function Feedback({ feedback }: { feedback: WritingFeedback }) {
       )}
 
       {feedback.tip && (
-        <p className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+        <p className="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
           <span className="font-semibold">Next time: </span>
           {feedback.tip}
         </p>
@@ -135,7 +135,7 @@ function Editor({ task }: { task: WritingTask }) {
           rows={9}
           aria-label="Your writing"
           placeholder="Start writing here…"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <p className={`text-xs ${words > 0 && (words < min || words > max) ? "text-amber-700" : "text-muted-foreground"}`}>
           {words} {words === 1 ? "word" : "words"} · aim for {min}–{max}
