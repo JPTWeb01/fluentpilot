@@ -1,9 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiRequest } from "../../api/client";
 
 export interface ActivityItem {
-  kind: "speaking" | "review" | "reading";
+  kind: "speaking" | "review" | "reading" | "listening" | "writing";
   at: string;
   score: number | null;
   drill_id: string | null;
@@ -21,12 +21,24 @@ export function useActivity(days = 90) {
   });
 }
 
+/** Records practice checked in the browser (a finished dictation or listening quiz). */
+export function useRecordPractice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (kind: "listening") =>
+      apiRequest<void>("/progress/practice", { method: "POST", body: { kind } }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["progress", "activity"] }),
+  });
+}
+
 export interface DayActivity {
   /** Local date, YYYY-MM-DD. */
   day: string;
   speaking: number;
   reviews: number;
   readings: number;
+  listening: number;
+  writing: number;
   /** Average pronunciation score that day, or null with no readings. */
   score: number | null;
 }
@@ -45,12 +57,17 @@ function addDays(date: Date, days: number): Date {
 
 /** One entry per day for the last ``count`` days, oldest first, ending today. */
 export function dailyActivity(items: ActivityItem[], count: number, today = new Date()): DayActivity[] {
-  const byDay = new Map<string, { speaking: number; reviews: number; scores: number[] }>();
+  const byDay = new Map<
+    string,
+    { speaking: number; reviews: number; listening: number; writing: number; scores: number[] }
+  >();
   for (const item of items) {
     const key = dayKey(new Date(item.at));
-    const entry = byDay.get(key) ?? { speaking: 0, reviews: 0, scores: [] };
+    const entry = byDay.get(key) ?? { speaking: 0, reviews: 0, listening: 0, writing: 0, scores: [] };
     if (item.kind === "speaking") entry.speaking += 1;
     else if (item.kind === "review") entry.reviews += 1;
+    else if (item.kind === "listening") entry.listening += 1;
+    else if (item.kind === "writing") entry.writing += 1;
     else if (item.score !== null) entry.scores.push(item.score);
     byDay.set(key, entry);
   }
@@ -63,13 +80,20 @@ export function dailyActivity(items: ActivityItem[], count: number, today = new 
       speaking: entry?.speaking ?? 0,
       reviews: entry?.reviews ?? 0,
       readings: scores.length,
+      listening: entry?.listening ?? 0,
+      writing: entry?.writing ?? 0,
       score: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
     };
   });
 }
 
+/** Everything practised that day, of every kind. */
+export function practiceCount(day: DayActivity): number {
+  return day.speaking + day.reviews + day.readings + day.listening + day.writing;
+}
+
 export function practised(day: DayActivity): boolean {
-  return day.speaking + day.reviews + day.readings > 0;
+  return practiceCount(day) > 0;
 }
 
 /**

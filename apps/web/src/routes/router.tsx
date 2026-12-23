@@ -7,6 +7,7 @@ import { DrillPage } from "@/pages/DrillPage";
 import { InterviewPage } from "@/pages/InterviewPage";
 import { LearnPage } from "@/pages/LearnPage";
 import { LessonPage } from "@/pages/LessonPage";
+import { ListeningPage } from "@/pages/ListeningPage";
 import { PlacementPage } from "@/pages/PlacementPage";
 import { PracticePage } from "@/pages/PracticePage";
 import { ProgressPage } from "@/pages/ProgressPage";
@@ -42,6 +43,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <ShadowPassagePage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/listening",
+    element: (
+      <ProtectedRoute>
+        <ListeningPage />
       </ProtectedRoute>
     ),
   },
