@@ -45,7 +45,7 @@ function ChoiceQuestion({ question, onAnswered }: QuestionProps<"choice">) {
             disabled={picked !== null}
             onClick={() => pick(option)}
             className={cn(
-              "rounded-md border border-border bg-background px-3 py-2 text-left text-sm transition-colors enabled:hover:bg-muted",
+              "rounded-xl border border-border bg-background px-3 py-2 text-left text-sm transition-colors enabled:hover:bg-muted",
               picked !== null && option === question.answer && "border-emerald-600 bg-emerald-600/10",
               picked === option && option !== question.answer && "border-amber-600 bg-amber-600/10"
             )}
@@ -69,14 +69,14 @@ function OrderQuestion({ question, onAnswered }: QuestionProps<"order">) {
   const answer = question.words.join(" ");
   const attempt = chosen.map((index) => question.words[index]).join(" ");
   const wordClass =
-    "rounded-md border border-border bg-background px-3 py-2 text-sm transition-colors enabled:hover:bg-muted";
+    "rounded-xl border border-border bg-background px-3 py-2 text-sm transition-colors enabled:hover:bg-muted";
 
   return (
     <>
       <p className="text-xs text-muted-foreground">
         Tap the words in the right order. Tap a chosen word to put it back.
       </p>
-      <div className="flex min-h-14 flex-wrap items-center gap-2 rounded-md border border-dashed border-border p-2">
+      <div className="flex min-h-14 flex-wrap items-center gap-2 rounded-xl border border-dashed border-border p-2">
         {chosen.map((index) => (
           <button
             key={index}

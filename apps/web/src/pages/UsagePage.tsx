@@ -68,7 +68,7 @@ function remainingText(info: ProviderUsage[keyof ProviderUsage]) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-border bg-background p-3">
+    <div className="rounded-xl border border-border bg-background p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div>
     </div>

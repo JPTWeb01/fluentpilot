@@ -22,13 +22,13 @@ function Step({ step, number, current }: { step: DailyStep; number: number; curr
   const complete = stepComplete(step);
   return (
     <li
-      className={`flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center ${
-        current ? "border-primary/40 bg-primary/5" : "border-border bg-background"
+      className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center ${
+        current ? "border-primary/40 bg-primary-soft/60" : "border-border/70 bg-card"
       }`}
     >
       <span
         className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-          complete ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground"
+          complete ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
         }`}
         aria-hidden
       >
@@ -44,7 +44,7 @@ function Step({ step, number, current }: { step: DailyStep; number: number; curr
           <div className="mt-2 flex items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
               <div
-                className={`h-full ${complete ? "bg-emerald-600" : "bg-primary"}`}
+                className={`h-full ${complete ? "bg-sun" : "bg-primary"}`}
                 style={{ width: `${(step.done / step.goal) * 100}%` }}
               />
             </div>
@@ -56,10 +56,10 @@ function Step({ step, number, current }: { step: DailyStep; number: number; curr
       </div>
       <Link
         to={step.to}
-        className={`inline-flex h-9 shrink-0 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors ${
+        className={`inline-flex h-9 shrink-0 items-center justify-center rounded-full px-4 text-sm font-medium transition-colors ${
           current
-            ? "bg-primary text-primary-foreground hover:opacity-90"
-            : "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+            ? "bg-primary text-primary-foreground shadow-button hover:bg-primary/90"
+            : "border border-input bg-card hover:bg-accent hover:text-accent-foreground"
         }`}
       >
         {complete ? (step.goal > 0 ? "Do more" : "Open") : step.done > 0 ? "Continue" : "Start"}
@@ -107,7 +107,7 @@ export function TodayPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {currentIndex === -1 && (
-            <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
+            <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
               Well done, today's lesson is finished! Come back tomorrow to keep your streak going. You can still do
               more of any step.
             </p>

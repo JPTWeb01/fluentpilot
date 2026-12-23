@@ -298,7 +298,7 @@ export function PracticePage() {
 
           <div
             ref={historyScrollRef}
-            className="max-h-[50vh] min-h-[160px] overflow-y-auto rounded-md border bg-background/50 p-3"
+            className="max-h-[50vh] min-h-[160px] overflow-y-auto rounded-xl border bg-background/50 p-3"
           >
             {history.length === 0 ? (
               <div className="flex h-full min-h-[130px] flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">
@@ -322,8 +322,8 @@ export function PracticePage() {
                     <div
                       className={
                         message.role === "user"
-                          ? "break-words rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground"
-                          : "break-words rounded-lg bg-muted px-3 py-2 text-sm"
+                          ? "break-words rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-sm text-primary-foreground"
+                          : "break-words rounded-2xl rounded-bl-md bg-muted px-3.5 py-2.5 text-sm"
                       }
                     >
                       {message.content}

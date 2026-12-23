@@ -20,7 +20,7 @@ const GRADES: { grade: ReviewGrade; label: string; hint: string; className: stri
 ];
 
 const LINK_BUTTON =
-  "inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors";
+  "inline-flex h-10 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors";
 
 function Session({ initial }: { initial: StudyWord[] }) {
   const queryClient = useQueryClient();
@@ -73,10 +73,10 @@ function Session({ initial }: { initial: StudyWord[] }) {
           </p>
         </CardHeader>
         <CardContent className="flex flex-col gap-2 sm:flex-row">
-          <Link to="/practice?scenario=my_words" className={`${LINK_BUTTON} bg-primary text-primary-foreground hover:opacity-90`}>
+          <Link to="/practice?scenario=my_words" className={`${LINK_BUTTON} bg-primary text-primary-foreground shadow-button hover:bg-primary/90`}>
             Use them with the teacher
           </Link>
-          <Link to="/words" className={`${LINK_BUTTON} border border-input bg-background hover:bg-accent hover:text-accent-foreground`}>
+          <Link to="/words" className={`${LINK_BUTTON} border border-input bg-card hover:bg-accent hover:text-accent-foreground`}>
             Back to my words
           </Link>
         </CardContent>
@@ -124,7 +124,7 @@ function Session({ initial }: { initial: StudyWord[] }) {
                     onClick={() => void grade(g.grade)}
                     disabled={review.isPending}
                     title={`${g.hint} (key ${index + 1})`}
-                    className={`flex flex-col items-center rounded-md border bg-background px-2 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${g.className}`}
+                    className={`flex flex-col items-center rounded-xl border bg-background px-2 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${g.className}`}
                   >
                     {g.label}
                     <span className="text-xs font-normal opacity-80">{waitLabel(word.stage, g.grade)}</span>

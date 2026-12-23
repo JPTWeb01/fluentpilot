@@ -52,7 +52,7 @@ export function LessonPicker({ scenario, onScenarioChange, disabled }: LessonPic
               disabled={updateProfile.isPending}
               onClick={() => chooseLevel(item.code)}
               className={cn(
-                "flex flex-col items-center rounded-md border px-1 py-1.5 text-sm transition-colors",
+                "flex flex-col items-center rounded-xl border px-1 py-1.5 text-sm transition-colors",
                 item.code === level
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background hover:bg-muted"
@@ -95,7 +95,7 @@ export function LessonPicker({ scenario, onScenarioChange, disabled }: LessonPic
               disabled={disabled}
               onClick={() => onScenarioChange(item.id)}
               className={cn(
-                "flex min-w-0 flex-col rounded-md border px-2.5 py-2 text-left transition-colors disabled:opacity-60",
+                "flex min-w-0 flex-col rounded-xl border px-2.5 py-2 text-left transition-colors disabled:opacity-60",
                 item.id === scenario
                   ? "border-primary bg-primary/10"
                   : "border-border bg-background hover:bg-muted"

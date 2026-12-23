@@ -76,7 +76,7 @@ export function SoundsPage() {
                   <li key={drill.id}>
                     <Link
                       to={`/sounds/${drill.id}`}
-                      className="flex h-full items-start justify-between gap-3 rounded-md border border-border bg-background px-3 py-2.5 transition-colors hover:bg-muted"
+                      className="flex h-full items-start justify-between gap-3 rounded-xl border border-border bg-background px-3 py-2.5 transition-colors hover:bg-muted"
                     >
                       <span className="min-w-0">
                         <span className="block text-sm font-medium">{drill.sounds}</span>

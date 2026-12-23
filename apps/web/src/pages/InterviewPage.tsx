@@ -175,8 +175,8 @@ export function InterviewPage() {
                 <div
                   className={
                     message.role === "user"
-                      ? "break-words rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground"
-                      : "break-words rounded-lg bg-muted px-3 py-2 text-sm"
+                      ? "break-words rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-sm text-primary-foreground"
+                      : "break-words rounded-2xl rounded-bl-md bg-muted px-3.5 py-2.5 text-sm"
                   }
                 >
                   {message.content}

@@ -20,11 +20,11 @@ import { SpeakButton } from "@/features/lessons/SpeakButton";
 import { saveableWord } from "@/features/words/saveableWord";
 
 const LINK_BUTTON =
-  "inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors";
+  "inline-flex h-10 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors";
 
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-md border border-border bg-background px-3 py-2 text-center">
+    <div className="rounded-xl border border-border bg-background px-3 py-2 text-center">
       <span className="block text-xl font-semibold">{value}</span>
       <span className="block text-xs text-muted-foreground">{label}</span>
     </div>
@@ -51,7 +51,7 @@ function Summary({ words, due, learned }: { words: StudyWord[]; due: number; lea
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           {due > 0 ? (
-            <Link to="/words/review" className={`${LINK_BUTTON} bg-primary text-primary-foreground hover:opacity-90`}>
+            <Link to="/words/review" className={`${LINK_BUTTON} bg-primary text-primary-foreground shadow-button hover:bg-primary/90`}>
               Review {due} {due === 1 ? "word" : "words"}
             </Link>
           ) : (
@@ -64,7 +64,7 @@ function Summary({ words, due, learned }: { words: StudyWord[]; due: number; lea
           {words.length > 0 && (
             <Link
               to="/practice?scenario=my_words"
-              className={`${LINK_BUTTON} border border-input bg-background hover:bg-accent hover:text-accent-foreground`}
+              className={`${LINK_BUTTON} border border-input bg-card hover:bg-accent hover:text-accent-foreground`}
             >
               Use them with the teacher
             </Link>
@@ -110,7 +110,7 @@ function WordSets({ known }: { known: Set<string> }) {
             return (
               <li
                 key={set.id}
-                className="flex flex-col gap-2 rounded-md border border-border bg-background px-3 py-2.5"
+                className="flex flex-col gap-2 rounded-xl border border-border bg-background px-3 py-2.5"
               >
                 <span className="min-w-0">
                   <span className="flex items-baseline justify-between gap-2">
@@ -217,7 +217,7 @@ function MyWords({ words }: { words: StudyWord[] }) {
                 type="button"
                 onClick={() => deleteWord.mutate(w.id)}
                 aria-label={`Remove ${w.word}`}
-                className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Trash2 className="size-4" />
               </button>
