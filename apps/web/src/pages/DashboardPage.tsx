@@ -1,4 +1,13 @@
-import { currentStreak, dailyActivity, useActivity, useMe, useWords } from "@fluentpilot/shared";
+import {
+  currentStreak,
+  dailyActivity,
+  dailyPlan,
+  stepComplete,
+  useActivity,
+  useDrillProgress,
+  useMe,
+  useWords,
+} from "@fluentpilot/shared";
 import { Link } from "react-router";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -8,9 +17,19 @@ import { useAuthStore } from "@/stores/auth-store";
 export function DashboardPage() {
   const accessToken = useAuthStore((s) => s.accessToken);
   const { data: user, isLoading } = useMe(!!accessToken);
-  const wordsDue = useWords().data?.due ?? 0;
+  const words = useWords().data;
+  const wordsDue = words?.due ?? 0;
+  const drills = useDrillProgress().data;
   const activity = useActivity(30).data?.items ?? [];
-  const streak = currentStreak(dailyActivity(activity, 30));
+  const days = dailyActivity(activity, 30);
+  const streak = currentStreak(days);
+  const plan = dailyPlan({
+    level: user?.english_level ?? null,
+    words: words?.words ?? [],
+    drills,
+    today: days[days.length - 1],
+  });
+  const planDone = plan.filter(stepComplete).length;
   const lastScore = [...activity].reverse().find((item) => item.score !== null)?.score ?? null;
 
   return (
@@ -48,10 +67,24 @@ export function DashboardPage() {
               )}
             </Link>
           )}
+          <Link
+            to="/today"
+            className="flex items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-primary-foreground transition-colors hover:opacity-90"
+          >
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold">Today's lesson</span>
+              <span className="block text-xs opacity-90">
+                {planDone === plan.length
+                  ? "Finished for today. Well done!"
+                  : `Words, a sound and a short talk · ${planDone} of ${plan.length} done`}
+              </span>
+            </span>
+            <span className="shrink-0 text-sm font-medium">{planDone === plan.length ? "Open" : planDone ? "Continue" : "Start"}</span>
+          </Link>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <Link
               to="/practice"
-              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90"
+              className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               Start practicing
             </Link>

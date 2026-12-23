@@ -9,6 +9,18 @@ export function LearnPage() {
     <AppShell>
       <div className="flex flex-col gap-4">
         <Link
+          to="/today"
+          className="flex items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-primary-foreground transition-colors hover:opacity-90"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Today's lesson</span>
+            <span className="block text-xs opacity-90">
+              About 15 minutes: review words, practise a sound, then talk with the teacher.
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-medium">Start</span>
+        </Link>
+        <Link
           to="/placement"
           className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
         >

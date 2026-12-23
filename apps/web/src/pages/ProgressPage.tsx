@@ -1,9 +1,9 @@
 import {
-  bestScores,
   currentStreak,
   dailyActivity,
-  DRILLS,
+  nextSound,
   scoreBand,
+  soundSummaries,
   useActivity,
   useDrillProgress,
   useLessonOptions,
@@ -59,18 +59,8 @@ export function ProgressPage() {
   const level = user?.english_level ?? null;
   const levelName = options?.levels.find((l) => l.code === level)?.name;
 
-  const sounds = DRILLS.map((drill) => {
-    const scores = bestScores(drills, drill.id);
-    const best = drill.sentences.flatMap((s) => (scores.has(s.text) ? [scores.get(s.text)!] : []));
-    return {
-      drill,
-      tried: best.length,
-      average: best.length ? Math.round(best.reduce((a, b) => a + b, 0) / best.length) : null,
-    };
-  });
-  const tried = sounds.filter((s) => s.average !== null).sort((a, b) => a.average! - b.average!);
-  const untried = sounds.filter((s) => s.average === null);
-  const next = tried.find((s) => s.average! < 80) ?? untried[0] ?? tried[0];
+  const sounds = soundSummaries(drills);
+  const next = nextSound(sounds);
 
   return (
     <AppShell>
@@ -129,7 +119,7 @@ export function ProgressPage() {
                 </Link>
               )}
               <ul className="flex flex-col divide-y divide-border text-sm">
-                {[...tried, ...untried].map(({ drill, tried: count, average }) => (
+                {sounds.map(({ drill, tried: count, average }) => (
                   <li key={drill.id} className="flex items-center justify-between gap-3 py-1.5">
                     <Link to={`/sounds/${drill.id}`} className="hover:underline">
                       {drill.sounds}

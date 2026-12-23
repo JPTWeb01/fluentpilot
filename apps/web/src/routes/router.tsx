@@ -11,6 +11,7 @@ import { PlacementPage } from "@/pages/PlacementPage";
 import { PracticePage } from "@/pages/PracticePage";
 import { ProgressPage } from "@/pages/ProgressPage";
 import { SoundsPage } from "@/pages/SoundsPage";
+import { TodayPage } from "@/pages/TodayPage";
 import { UsagePage } from "@/pages/UsagePage";
 import { WordReviewPage } from "@/pages/WordReviewPage";
 import { WordsPage } from "@/pages/WordsPage";
@@ -23,6 +24,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <DashboardPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/today",
+    element: (
+      <ProtectedRoute>
+        <TodayPage />
       </ProtectedRoute>
     ),
   },
