@@ -136,3 +136,32 @@ export function ScoredSentence({
     </div>
   );
 }
+
+/**
+ * How clearly a spoken practice message came through: a small badge that opens
+ * the word-by-word colours. Free speech has no target sentence, so this is a
+ * clarity signal, not a check against the "right" words.
+ */
+export function ClarityScore({ result }: { result: ScoreResponse }) {
+  const [open, setOpen] = useState(false);
+  const band = scoreBand(result.score);
+
+  return (
+    <div className="mt-1 flex flex-col items-end gap-1">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs ${BAND_STYLES[band]}`}
+      >
+        <span>Clear speech</span>
+        <span className="font-semibold">{result.score}</span>
+      </button>
+      {open && (
+        <div className="w-full text-left">
+          <Result result={result} />
+        </div>
+      )}
+    </div>
+  );
+}

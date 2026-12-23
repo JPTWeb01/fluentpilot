@@ -16,7 +16,7 @@ class FakeScorer:
         self.fails = fails
         self.calls: list[tuple[bytes, str]] = []
 
-    async def score_pronunciation(self, audio: bytes, target: str):
+    async def score_pronunciation(self, audio: bytes, target: str | None):
         self.calls.append((audio, target))
         if self.fails:
             raise AllProvidersFailedError("score_pronunciation", {})
@@ -33,7 +33,9 @@ async def _headers(client, email="reader@example.com"):
 async def _score(client, headers, scorer, text, drill_id=None):
     app.dependency_overrides[get_speech_orchestrator] = lambda: scorer
     try:
-        body = {"audio_base64": AUDIO, "mime_type": "audio/webm", "text": text}
+        body = {"audio_base64": AUDIO, "mime_type": "audio/webm"}
+        if text is not None:
+            body["text"] = text
         if drill_id:
             body["drill_id"] = drill_id
         return await client.post("/api/v1/drills/score", json=body, headers=headers)
@@ -72,6 +74,23 @@ async def test_free_practice_and_silence_are_not_saved(client):
     assert free.json()["score"] == 100 and free.json()["best"] is None
     silent = await _score(client, headers, FakeScorer(""), "Hello there.", "th")
     assert silent.json()["score"] == 0 and silent.json()["best"] is None
+    assert (await client.get("/api/v1/drills/progress", headers=headers)).json() == {
+        "sentences": []
+    }
+
+
+async def test_free_speech_is_scored_but_not_saved(client):
+    headers = await _headers(client)
+    scorer = FakeScorer("I went to the market", probability=0.5)
+    resp = await _score(client, headers, scorer, None)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["transcript"] == "I went to the market"
+    assert [w["word"] for w in body["words"]] == ["I", "went", "to", "the", "market"]
+    assert 50 < body["score"] < 100 and body["best"] is None
+    assert scorer.calls[0][1] is None
+    # A drill score needs its sentence.
+    assert (await _score(client, headers, FakeScorer("hi"), None, "th")).status_code == 422
     assert (await client.get("/api/v1/drills/progress", headers=headers)).json() == {
         "sentences": []
     }

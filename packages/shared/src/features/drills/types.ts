@@ -1,8 +1,9 @@
 export interface ScoreRequest {
   audio_base64: string;
   mime_type: string;
-  text: string;
-  /** Set for drill sentences so the score is saved. */
+  /** The sentence read aloud. Leave out for free speech: the score is then how clearly it came through. */
+  text?: string;
+  /** Set for drill sentences so the score is saved; needs text. */
   drill_id?: string;
 }
 

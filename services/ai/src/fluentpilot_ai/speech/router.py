@@ -69,9 +69,12 @@ class SpeechOrchestrator:
 
         raise AllProvidersFailedError("transcribe", errors)
 
-    async def score_pronunciation(self, audio_bytes: bytes, target: str) -> PronunciationScore:
-        """Grade a reading of ``target``. Only local Whisper reports per-word
-        confidence, so this never uses the cloud providers (and no quota)."""
+    async def score_pronunciation(
+        self, audio_bytes: bytes, target: str | None
+    ) -> PronunciationScore:
+        """Grade a reading of ``target``, or with no target how clearly free speech
+        came through. Only local Whisper reports per-word confidence, so this
+        never uses the cloud providers (and no quota)."""
         provider = self._providers.get("whisper")
         if provider is None or not hasattr(provider, "transcribe_words"):
             raise AllProvidersFailedError("score_pronunciation", {})

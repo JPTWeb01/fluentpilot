@@ -1,10 +1,19 @@
-import type { AccentTip, GrammarCorrection, ProviderUsage, PronunciationTip, VocabularySuggestion, VoiceMessage } from "@fluentpilot/shared";
+import type {
+  AccentTip,
+  GrammarCorrection,
+  ProviderUsage,
+  PronunciationTip,
+  ScoreResponse,
+  VocabularySuggestion,
+  VoiceMessage,
+} from "@fluentpilot/shared";
 import {
   focusWords,
   useAccentCheck,
   useGrammarCheck,
   useLessonOpening,
   usePronunciationCheck,
+  useScoreReading,
   useVocabularyCheck,
   useVoiceTurn,
   useVoiceUsage,
@@ -19,6 +28,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { ClarityScore } from "@/features/drills/ScoredSentence";
 import { LessonPicker } from "@/features/lessons/LessonPicker";
 import { blobToBase64, base64ToBlob } from "@/features/voice/audio";
 import { handsFreeLabel } from "@/features/voice/hands-free";
@@ -52,6 +62,8 @@ export function PracticePage() {
   );
   const [accentCheckEnabled, setAccentCheckEnabled] = useState(false);
   const [accentTips, setAccentTips] = useState<Record<number, AccentTip[]>>({});
+  const [clarity, setClarity] = useState<Record<number, ScoreResponse>>({});
+  const scoreSpeech = useScoreReading();
   const [scenario, setScenario] = useState(searchParams.get("scenario") ?? "free_talk");
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -145,6 +157,7 @@ export function PracticePage() {
     setVocabSuggestions({});
     setPronunciationTips({});
     setAccentTips({});
+    setClarity({});
   };
 
   const startLesson = async () => {
@@ -213,6 +226,18 @@ export function PracticePage() {
             if (result.tips.length) {
               setAccentTips((prev) => ({ ...prev, [userMessageIndex]: result.tips }));
             }
+          })
+          .catch(() => {});
+      }
+
+      // A pronunciation score for the message, from the same recording. It runs
+      // after the reply so it never slows the conversation. Very short answers
+      // ("yes", "okay") are too short to score fairly.
+      if (response.transcript.trim().split(/\s+/).length >= 3) {
+        scoreSpeech
+          .mutateAsync({ audio_base64: audioBase64, mime_type: mimeType })
+          .then((result) => {
+            if (result.words.length) setClarity((prev) => ({ ...prev, [userMessageIndex]: result }));
           })
           .catch(() => {});
       }
@@ -303,6 +328,7 @@ export function PracticePage() {
                     >
                       {message.content}
                     </div>
+                    {clarity[index] && <ClarityScore result={clarity[index]} />}
                     {corrections[index] && (
                       <div className="mt-1 space-y-1 text-xs text-amber-600 dark:text-amber-400">
                         {corrections[index].map((correction, correctionIndex) => (

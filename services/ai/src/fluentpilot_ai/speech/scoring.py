@@ -81,7 +81,11 @@ def _wrong_word_score(target: str, heard: str) -> int:
     return round(WRONG_WORD_MAX * SequenceMatcher(None, target, heard).ratio())
 
 
-def score_pronunciation(target: str, heard: list[HeardWord]) -> PronunciationScore:
+def score_pronunciation(target: str | None, heard: list[HeardWord]) -> PronunciationScore:
+    """Score ``heard`` against ``target``. With no target (free speech) what was
+    heard is the target, so the score is how clearly each word came through."""
+    if target is None:
+        target = " ".join(h.word.strip() for h in heard)
     target_words = [w for w in target.split() if _normalize(w)]
     heard_words = [h for h in heard if _normalize(h.word)]
     transcript = " ".join(h.word.strip() for h in heard_words)
