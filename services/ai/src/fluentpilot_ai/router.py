@@ -26,6 +26,7 @@ TASK_CHAINS: dict[str, list[str]] = {
     "vocabulary": LIGHT_TASK_CHAIN,
     "pronunciation": SIMPLE_TASK_CHAIN,
     "accent": SIMPLE_TASK_CHAIN,
+    "writing": SIMPLE_TASK_CHAIN,
     "interview_prep": COMPLEX_TASK_CHAIN,
     "lesson_generation": COMPLEX_TASK_CHAIN,
     "progress_analysis": COMPLEX_TASK_CHAIN,

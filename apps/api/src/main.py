@@ -18,6 +18,7 @@ from src.modules.usage.router import router as usage_router
 from src.modules.vocabulary.router import router as vocabulary_router
 from src.modules.voice.router import router as voice_router
 from src.modules.words.router import router as words_router
+from src.modules.writing.router import router as writing_router
 
 settings = get_settings()
 
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(drills_router, prefix="/api/v1")
     app.include_router(words_router, prefix="/api/v1")
     app.include_router(progress_router, prefix="/api/v1")
+    app.include_router(writing_router, prefix="/api/v1")
 
     @app.get("/health", tags=["health"])
     async def health() -> dict[str, str]:
