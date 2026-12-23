@@ -33,7 +33,8 @@ function ScoreBadge({ score }: { score: number }) {
   );
 }
 
-function Result({ result }: { result: ScoreResponse }) {
+/** The score, word colours and tips for one reading. */
+export function Result({ result }: { result: ScoreResponse }) {
   const { say } = useSayAloud();
   const notes = wordNotes(result.words);
 
