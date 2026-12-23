@@ -38,3 +38,5 @@ export * from "./features/words/schedule";
 
 export * from "./features/progress/activity";
 export * from "./features/progress/placement";
+
+export * from "./features/daily/plan";
