@@ -45,6 +45,18 @@ export function LearnPage() {
           <span className="shrink-0 text-sm font-medium text-primary">Start</span>
         </Link>
         <Link
+          to="/shadowing"
+          className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Shadowing</span>
+            <span className="block text-xs text-muted-foreground">
+              Hear a line, then say it right after the teacher to copy natural speed and melody.
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-medium text-primary">Start</span>
+        </Link>
+        <Link
           to="/words"
           className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"
         >

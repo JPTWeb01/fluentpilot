@@ -10,6 +10,8 @@ import { LessonPage } from "@/pages/LessonPage";
 import { PlacementPage } from "@/pages/PlacementPage";
 import { PracticePage } from "@/pages/PracticePage";
 import { ProgressPage } from "@/pages/ProgressPage";
+import { ShadowingPage } from "@/pages/ShadowingPage";
+import { ShadowPassagePage } from "@/pages/ShadowPassagePage";
 import { SoundsPage } from "@/pages/SoundsPage";
 import { TodayPage } from "@/pages/TodayPage";
 import { UsagePage } from "@/pages/UsagePage";
@@ -24,6 +26,22 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <DashboardPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/shadowing",
+    element: (
+      <ProtectedRoute>
+        <ShadowingPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/shadowing/:passageId",
+    element: (
+      <ProtectedRoute>
+        <ShadowPassagePage />
       </ProtectedRoute>
     ),
   },

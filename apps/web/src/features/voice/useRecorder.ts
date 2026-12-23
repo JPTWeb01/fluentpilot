@@ -20,22 +20,23 @@ export function useRecorder(onDone: (audio: Blob, mimeType: string) => void, max
     setRecording(false);
   };
 
-  const start = async () => {
+  /** Resolves true once recording has started, false if it couldn't. */
+  const start = async (): Promise<boolean> => {
     if (!window.isSecureContext) {
       toast.error("Recording needs a secure connection (HTTPS or localhost).");
-      return;
+      return false;
     }
     const mimeType = pickSupportedMimeType();
     if (!mimeType) {
       toast.error("Your browser doesn't support any audio format this app can send.");
-      return;
+      return false;
     }
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
       toast.error(microphoneErrorMessage(error));
-      return;
+      return false;
     }
 
     const chunks: Blob[] = [];
@@ -51,6 +52,7 @@ export function useRecorder(onDone: (audio: Blob, mimeType: string) => void, max
     recorder.start();
     setRecording(true);
     timerRef.current = window.setTimeout(stop, maxMs);
+    return true;
   };
 
   // Leaving the page mid-recording releases the microphone without scoring.
