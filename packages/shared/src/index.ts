@@ -43,3 +43,5 @@ export * from "./features/daily/plan";
 export * from "./features/shadowing/content";
 export * from "./features/listening/check";
 export * from "./features/listening/content";
+export * from "./features/writing/api";
+export * from "./features/writing/content";

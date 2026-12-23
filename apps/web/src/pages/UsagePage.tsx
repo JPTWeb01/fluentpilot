@@ -17,6 +17,7 @@ const TASK_LABELS: Record<string, string> = {
   vocabulary: "Vocabulary",
   pronunciation: "Pronunciation",
   accent: "Accent",
+  writing: "Writing",
   interview_prep: "Interview",
 };
 

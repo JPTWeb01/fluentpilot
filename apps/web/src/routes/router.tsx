@@ -18,6 +18,8 @@ import { TodayPage } from "@/pages/TodayPage";
 import { UsagePage } from "@/pages/UsagePage";
 import { WordReviewPage } from "@/pages/WordReviewPage";
 import { WordsPage } from "@/pages/WordsPage";
+import { WritingPage } from "@/pages/WritingPage";
+import { WritingTaskPage } from "@/pages/WritingTaskPage";
 
 import { ProtectedRoute } from "./ProtectedRoute";
 
@@ -51,6 +53,22 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <ListeningPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/writing",
+    element: (
+      <ProtectedRoute>
+        <WritingPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/writing/:taskId",
+    element: (
+      <ProtectedRoute>
+        <WritingTaskPage />
       </ProtectedRoute>
     ),
   },
