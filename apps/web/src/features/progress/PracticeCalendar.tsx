@@ -1,9 +1,9 @@
-import type { DayActivity } from "@fluentpilot/shared";
+import { practiceCount, type DayActivity } from "@fluentpilot/shared";
 
 const SHADES = ["bg-muted", "bg-primary/30", "bg-primary/60", "bg-primary"];
 
 function shade(day: DayActivity) {
-  const count = day.speaking + day.reviews + day.readings;
+  const count = practiceCount(day);
   if (count === 0) return 0;
   if (count < 5) return 1;
   if (count < 15) return 2;
@@ -20,6 +20,8 @@ function label(day: DayActivity) {
     day.speaking && `${day.speaking} spoken`,
     day.readings && `${day.readings} read aloud`,
     day.reviews && `${day.reviews} words reviewed`,
+    day.listening && `${day.listening} listening`,
+    day.writing && `${day.writing} writing`,
   ].filter(Boolean);
   return `${date}: ${parts.length ? parts.join(", ") : "no practice"}`;
 }

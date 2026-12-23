@@ -40,7 +40,15 @@ describe("activity", () => {
   it("groups practice by local day and averages scores", () => {
     const days = dailyActivity([at(0, "reading", 80), at(0, "reading", 61), at(0, "review"), at(2, "speaking")], 3, TODAY);
     expect(days.map((d) => d.day)).toEqual(["2026-12-20", "2026-12-21", "2026-12-22"]);
-    expect(days[2]).toEqual({ day: "2026-12-22", speaking: 0, reviews: 1, readings: 2, score: 71 });
+    expect(days[2]).toEqual({
+      day: "2026-12-22",
+      speaking: 0,
+      reviews: 1,
+      readings: 2,
+      listening: 0,
+      writing: 0,
+      score: 71,
+    });
     expect(days[0].speaking).toBe(1);
     expect(days[1].score).toBeNull();
     expect(dayKey(TODAY)).toBe("2026-12-22");
@@ -52,5 +60,8 @@ describe("activity", () => {
     expect(streakOf([at(0, "review"), at(1, "review"), at(3, "review")])).toBe(2);
     expect(streakOf([at(1, "speaking"), at(2, "speaking")])).toBe(2);
     expect(streakOf([at(2, "speaking")])).toBe(0);
+    // Listening and writing keep the streak going too.
+    expect(streakOf([at(0, "listening"), at(1, "writing")])).toBe(2);
+    expect(dailyActivity([at(0, "listening"), at(0, "writing")], 1, TODAY)[0]).toMatchObject({ listening: 1, writing: 1 });
   });
 });

@@ -8,7 +8,15 @@ import type { StudyWord } from "../words/types";
 import { dailyPlan, nextSound, nextWordSet, soundSummaries, stepComplete } from "./plan";
 
 const NOW = new Date(2026, 11, 22, 9, 0);
-const EMPTY_DAY: DayActivity = { day: "2026-12-22", speaking: 0, reviews: 0, readings: 0, score: null };
+const EMPTY_DAY: DayActivity = {
+  day: "2026-12-22",
+  speaking: 0,
+  reviews: 0,
+  readings: 0,
+  listening: 0,
+  writing: 0,
+  score: null,
+};
 
 function word(source: string, dueInHours: number): StudyWord {
   return {

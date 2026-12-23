@@ -60,3 +60,22 @@ async def test_activity_is_per_user_and_checked(client):
     too_long = await client.get("/api/v1/progress/activity?days=1000", headers=mine)
     assert too_long.status_code == 422
     assert (await client.get("/api/v1/progress/activity")).status_code in (401, 403)
+
+
+async def test_browser_checked_practice_is_recorded(client):
+    headers = await _headers(client)
+    resp = await client.post(
+        "/api/v1/progress/practice", json={"kind": "listening"}, headers=headers
+    )
+    assert resp.status_code == 204
+
+    items = (await client.get("/api/v1/progress/activity", headers=headers)).json()["items"]
+    assert [i["kind"] for i in items] == ["listening"]
+
+    # Speaking and readings are only recorded by the server, never reported.
+    fake = await client.post(
+        "/api/v1/progress/practice", json={"kind": "speaking"}, headers=headers
+    )
+    assert fake.status_code == 422
+    anonymous = await client.post("/api/v1/progress/practice", json={"kind": "listening"})
+    assert anonymous.status_code == 403
