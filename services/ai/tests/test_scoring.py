@@ -56,6 +56,20 @@ def test_numbers_written_as_digits_match_the_word():
     assert score_pronunciation("We leave at six.", _heard("We leave at 6.")).score == 100
 
 
+def test_free_speech_scores_how_clearly_each_word_came_through():
+    heard = [HeardWord(" I", 0.9), HeardWord(" went", 0.95), HeardWord(" shopping", 0.4)]
+    result = score_pronunciation(None, heard)
+    assert result.transcript == "I went shopping"
+    assert [(w.word, w.heard) for w in result.words] == [
+        ("I", "i"),
+        ("went", "went"),
+        ("shopping", "shopping"),
+    ]
+    assert [w.score for w in result.words][:2] == [100, 100]
+    assert result.words[2].score < 80
+    assert score_pronunciation(None, []).score == 0
+
+
 def test_silence_scores_zero():
     result = score_pronunciation("Hello there", [])
     assert result.score == 0 and result.transcript == ""

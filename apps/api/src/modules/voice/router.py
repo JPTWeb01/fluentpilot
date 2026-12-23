@@ -1,10 +1,14 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Request
 from fluentpilot_ai import AIOrchestrator, SpeechOrchestrator
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.ai import get_ai_orchestrator, get_speech_orchestrator
 from src.core.rate_limit import limiter
-from src.deps import get_current_user
+from src.deps import get_current_user, get_db
 from src.modules.auth.models import User
+from src.modules.progress.service import record_practice
 from src.modules.voice.schemas import (
     LessonOptionsResponse,
     OpeningRequest,
@@ -25,12 +29,17 @@ router = APIRouter(prefix="/voice", tags=["voice"])
 async def create_turn(
     request: Request,
     payload: VoiceTurnRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
     current_user: User = Depends(get_current_user),
     ai_orchestrator: AIOrchestrator = Depends(get_ai_orchestrator),
     speech_orchestrator: SpeechOrchestrator = Depends(get_speech_orchestrator),
 ) -> VoiceTurnResponse:
     service = VoiceService(ai_orchestrator, speech_orchestrator, current_user.english_level)
-    return await service.handle_turn(payload)
+    response = await service.handle_turn(payload)
+    # Counts toward the practice streak; a turn where nothing was heard doesn't.
+    if response.transcript.strip():
+        await record_practice(db, current_user.id, "speaking")
+    return response
 
 
 @router.get("/lessons", response_model=LessonOptionsResponse)

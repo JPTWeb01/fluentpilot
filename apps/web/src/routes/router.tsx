@@ -7,7 +7,9 @@ import { DrillPage } from "@/pages/DrillPage";
 import { InterviewPage } from "@/pages/InterviewPage";
 import { LearnPage } from "@/pages/LearnPage";
 import { LessonPage } from "@/pages/LessonPage";
+import { PlacementPage } from "@/pages/PlacementPage";
 import { PracticePage } from "@/pages/PracticePage";
+import { ProgressPage } from "@/pages/ProgressPage";
 import { SoundsPage } from "@/pages/SoundsPage";
 import { UsagePage } from "@/pages/UsagePage";
 import { WordReviewPage } from "@/pages/WordReviewPage";
@@ -69,6 +71,22 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <WordReviewPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/placement",
+    element: (
+      <ProtectedRoute>
+        <PlacementPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/progress",
+    element: (
+      <ProtectedRoute>
+        <ProgressPage />
       </ProtectedRoute>
     ),
   },

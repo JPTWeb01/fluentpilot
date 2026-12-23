@@ -6,6 +6,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.modules.progress.service import record_practice
 from src.modules.words.models import StudyWord
 from src.modules.words.schedule import LEARNED_STAGE, next_review
 from src.modules.words.schemas import (
@@ -98,6 +99,7 @@ class WordService:
         study_word.lapses += int(result.forgotten)
         study_word.last_reviewed_at = now
         await self._db.commit()
+        await record_practice(self._db, self._user_id, "review")
         return _response(study_word)
 
     async def delete(self, word_id: uuid.UUID) -> None:

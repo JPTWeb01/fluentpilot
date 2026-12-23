@@ -11,6 +11,7 @@ from src.db.base import Base
 # Import every module's models here so they register on Base.metadata for autogenerate.
 from src.modules.auth import models as auth_models  # noqa: F401
 from src.modules.drills import models as drill_models  # noqa: F401
+from src.modules.progress import models as progress_models  # noqa: F401
 from src.modules.words import models as word_models  # noqa: F401
 
 config = context.config

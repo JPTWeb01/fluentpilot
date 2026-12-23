@@ -35,3 +35,6 @@ export * from "./features/words/types";
 export * from "./features/words/api";
 export * from "./features/words/content";
 export * from "./features/words/schedule";
+
+export * from "./features/progress/activity";
+export * from "./features/progress/placement";

@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Uuid
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.db.base import Base
@@ -15,6 +15,7 @@ class PronunciationAttempt(Base):
     """One scored reading of a drill sentence (drill content lives in the web app)."""
 
     __tablename__ = "pronunciation_attempts"
+    __table_args__ = (Index("ix_pronunciation_attempts_user_created", "user_id", "created_at"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(

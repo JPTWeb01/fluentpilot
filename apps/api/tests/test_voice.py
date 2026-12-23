@@ -94,6 +94,10 @@ async def test_voice_turn_returns_transcript_reply_and_audio(client):
     assert fake_speech.synthesize_calls == ["Tell me more about your day."]
     assert fake_ai.requests[0].messages[-1].content == "I went for a walk today"
 
+    # The turn counts toward the practice streak.
+    activity = (await client.get("/api/v1/progress/activity", headers=headers)).json()
+    assert [item["kind"] for item in activity["items"]] == ["speaking"]
+
 
 async def test_voice_turn_requires_auth(client):
     audio_b64 = base64.b64encode(b"raw-audio-bytes").decode("ascii")

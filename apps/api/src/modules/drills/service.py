@@ -43,7 +43,7 @@ class DrillService:
             words=[WordResult(word=w.word, heard=w.heard, score=w.score) for w in result.words],
         )
         # Nothing heard is a microphone problem, not a score worth keeping.
-        if payload.drill_id and result.transcript:
+        if payload.drill_id and payload.text and result.transcript:
             self._db.add(
                 PronunciationAttempt(
                     user_id=self._user_id,
